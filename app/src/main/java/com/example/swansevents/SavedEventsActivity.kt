@@ -64,7 +64,16 @@ class SavedEventsActivity : AppCompatActivity() {
                     finish()
                     true
                 }
+
                 R.id.nav_saved -> true
+
+                R.id.nav_schedule -> {
+                    startActivity(
+                        Intent(this, ScheduleActivity::class.java)
+                    )
+                    true
+                }
+
                 else -> false
             }
         }

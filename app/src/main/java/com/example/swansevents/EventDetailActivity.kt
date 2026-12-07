@@ -14,6 +14,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import android.widget.Toast
 import kotlin.collections.arrayListOf
+import androidx.appcompat.app.AlertDialog
 
 class EventDetailActivity : AppCompatActivity() {
 
@@ -48,6 +49,86 @@ class EventDetailActivity : AppCompatActivity() {
             saveButton.contentDescription =
                 if (isSaved) "Remove saved event"
                 else "Save event"
+        }
+
+        // Handle booking confirmation separately from saved events.
+        val scheduleButton = findViewById<Button>(R.id.scheduleButton)
+
+        scheduleButton.setOnClickListener {
+
+            if (eventId.isBlank()) {
+                Toast.makeText(
+                    this,
+                    "Unable to add this event.",
+                    Toast.LENGTH_SHORT
+                ).show()
+                return@setOnClickListener
+            }
+
+            AlertDialog.Builder(this)
+                .setTitle("Confirm booking")
+                .setMessage(
+                    "Have you already booked tickets for this event?"
+                )
+                .setNegativeButton("Not yet", null)
+                .setPositiveButton("Yes, I've booked") { _, _ ->
+
+                    val bookedPreferences = getSharedPreferences(
+                        "booked_events",
+                        MODE_PRIVATE
+                    )
+
+                    val bookedIds = bookedPreferences
+                        .getStringSet("booked_event_ids", emptySet())
+                        ?.toMutableSet() ?: mutableSetOf()
+
+                    val bookedData = bookedPreferences
+                        .getStringSet("booked_event_data", emptySet())
+                        ?.toMutableSet() ?: mutableSetOf()
+
+                    if (eventId in bookedIds) {
+                        Toast.makeText(
+                            this,
+                            "This event is already in your schedule.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        return@setPositiveButton
+                    }
+
+                    bookedIds.add(eventId)
+
+                    val eventData = JSONObject().apply {
+                        put("eventId", eventId)
+                        put("name", eventName)
+                        put("venue", eventVenue)
+                        put("town", eventTown)
+                        put("startTime", eventDate)
+                        put("endTime", "")
+                        put(
+                            "latitude",
+                            intent.getDoubleExtra("event_latitude", 0.0)
+                        )
+                        put(
+                            "longitude",
+                            intent.getDoubleExtra("event_longitude", 0.0)
+                        )
+                        put("tags", org.json.JSONArray(eventTags))
+                    }
+
+                    bookedData.add(eventData.toString())
+
+                    bookedPreferences.edit()
+                        .putStringSet("booked_event_ids", bookedIds)
+                        .putStringSet("booked_event_data", bookedData)
+                        .apply()
+
+                    Toast.makeText(
+                        this,
+                        "Event added to your schedule!",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                .show()
         }
 
         val savedEventIds = sharedPreferences

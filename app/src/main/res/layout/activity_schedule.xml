@@ -20,40 +20,17 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/scheduleTabs"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="@color/background"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/scheduleHeading"
-        app:tabIndicatorColor="@color/primary"
-        app:tabSelectedTextColor="@color/primary"
-        app:tabTextColor="@color/on_surface_variant">
-
-        <com.google.android.material.tabs.TabItem
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Attending (3)" />
-
-        <com.google.android.material.tabs.TabItem
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Saved (5)" />
-    </com.google.android.material.tabs.TabLayout>
-
     <TextView
         android:id="@+id/dayHeading"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/space_m"
-        android:text="SATURDAY 14 NOVEMBER"
+        android:text="UPCOMING BOOKINGS"
         android:textAppearance="?attr/textAppearanceLabelLarge"
         android:textColor="@color/on_surface_variant"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/scheduleTabs" />
+        app:layout_constraintTop_toBottomOf="@id/scheduleHeading" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/scheduleList"
@@ -64,9 +41,7 @@
         app:layout_constraintBottom_toTopOf="@id/scheduleNav"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/dayHeading"
-        tools:itemCount="3"
-        tools:listitem="@layout/schedule" />
+        app:layout_constraintTop_toBottomOf="@id/dayHeading" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/scheduleNav"

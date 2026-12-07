@@ -171,7 +171,7 @@
             android:layout_height="56dp"
             android:layout_marginEnd="@dimen/space_s"
             android:layout_weight="1"
-            android:text="Add to schedule" />
+            android:text="I've booked tickets"/>
 
         <Button
             android:id="@+id/buyButton"

@@ -167,6 +167,13 @@ class MainActivity : AppCompatActivity() {
             when (item.itemId) {
                 R.id.nav_home -> true
 
+                R.id.nav_schedule -> {
+                    startActivity(
+                        Intent(this, ScheduleActivity::class.java)
+                    )
+                    true
+                }
+
                 R.id.nav_saved -> {
                     startActivity(
                         Intent(this, SavedEventsActivity::class.java)
