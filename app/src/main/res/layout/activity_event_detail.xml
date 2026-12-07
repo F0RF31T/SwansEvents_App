@@ -28,12 +28,14 @@
                 android:padding="@dimen/space_m">
 
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/detailEventCategory"
                     style="@style/Widget.Material3.Chip.Assist"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Music · Pop" />
 
                 <TextView
+                    android:id="@+id/detailEventTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_s"
@@ -42,13 +44,7 @@
                     android:textColor="@color/on_surface" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="From £25"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:textColor="@color/secondary" />
-
-                <TextView
+                    android:id="@+id/detailEventDate"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_m"
@@ -62,6 +58,7 @@
                     app:drawableTint="@color/primary" />
 
                 <TextView
+                    android:id="@+id/detailEventVenue"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:drawablePadding="@dimen/space_m"
@@ -83,58 +80,13 @@
                     app:strokeColor="@color/outline"
                     app:strokeWidth="1dp">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:drawablePadding="@dimen/space_m"
-                        android:gravity="center_vertical"
-                        android:minHeight="56dp"
-                        android:paddingHorizontal="@dimen/space_m"
-                        android:text="Forecast on the day: 12°C, light rain"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="@color/on_surface"
-                        app:drawableStartCompat="@drawable/cloud"
-                        app:drawableTint="@color/secondary" />
                 </com.google.android.material.card.MaterialCardView>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_l"
-                    android:text="About"
-                    android:textAppearance="?attr/textAppearanceTitleLarge"
-                    android:textColor="@color/on_surface" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_s"
-                    android:text="An evening of live pop featuring pop icons, JayZ and Beyonce. Doors open at 18:30. Please note: under-16s must be accompanied by an adult."
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="@color/on_surface_variant" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_l"
-                    android:text="Performers"
-                    android:textAppearance="?attr/textAppearanceTitleLarge"
-                    android:textColor="@color/on_surface" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_s">
 
-                    <com.google.android.material.chip.Chip
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="JayZ" />
-
-                    <com.google.android.material.chip.Chip
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Beyonce" />
                 </com.google.android.material.chip.ChipGroup>
 
                 <TextView
@@ -145,27 +97,8 @@
                     android:textAppearance="?attr/textAppearanceTitleLarge"
                     android:textColor="@color/on_surface" />
 
-                <!-- Map placeholder -->
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="160dp"
-                    android:layout_marginTop="@dimen/space_s"
-                    android:background="#1F2A24"
-                    android:contentDescription="Map preview of the venue">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:drawablePadding="@dimen/space_s"
-                        android:gravity="center_vertical"
-                        android:text="Map preview (venue pin)"
-                        android:textColor="@color/on_surface_variant"
-                        app:drawableStartCompat="@drawable/place"
-                        app:drawableTint="@color/primary" />
-                </FrameLayout>
-
                 <Button
+                    android:id="@+id/directionsButton"
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -176,13 +109,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="88dp" />
             </LinearLayout>
-
-            <ImageView
-                android:layout_width="match_parent"
-                android:layout_height="240dp"
-                android:background="#1F2A24"
-                android:contentDescription="Event poster"
-                android:scaleType="centerCrop" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

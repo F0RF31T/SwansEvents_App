@@ -14,6 +14,7 @@ class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
     private val allEvents = mutableListOf<Event>()
     private val events = mutableListOf<Event>()
     private var selectedCategory = "All"
+    var onEventClick: ((Event) -> Unit)? = null
     class EventViewHolder(itemView: View) :
         RecyclerView.ViewHolder(itemView) {
 
@@ -58,6 +59,9 @@ class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
 
         // Hide price until we retrieve ticket information.
         holder.priceBadge.visibility = View.GONE
+        holder.itemView.setOnClickListener {
+            onEventClick?.invoke(event)
+        }
     }
 
     override fun getItemCount(): Int = events.size

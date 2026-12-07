@@ -1,6 +1,7 @@
 
 package com.example.swansevents
 
+import android.content.Intent
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import android.os.Bundle
@@ -49,6 +50,24 @@ class MainActivity : AppCompatActivity() {
 
         eventAdapter = EventAdapter()
         eventList.adapter = eventAdapter
+
+        eventAdapter.onEventClick = { event ->
+
+            val intent = Intent(this, EventDetailActivity::class.java).apply {
+                putExtra("event_name", event.name)
+                putExtra("event_venue", event.venue)
+                putExtra("event_town", event.town)
+                putExtra("event_date", event.startTime)
+                putExtra("event_latitude", event.latitude ?: 0.0)
+                putExtra("event_longitude", event.longitude ?: 0.0)
+                putStringArrayListExtra(
+                    "event_tags",
+                    ArrayList(event.tags)
+                )
+            }
+
+            startActivity(intent)
+        }
 
         // Connect category chips to event filtering.
         val categoryChipGroup = findViewById<ChipGroup>(
