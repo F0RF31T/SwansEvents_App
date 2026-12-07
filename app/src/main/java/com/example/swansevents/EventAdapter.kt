@@ -1,0 +1,90 @@
+
+package com.example.swansevents
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import java.text.SimpleDateFormat
+import java.util.Locale
+
+class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
+
+    private val events = mutableListOf<Event>()
+
+    class EventViewHolder(itemView: View) :
+        RecyclerView.ViewHolder(itemView) {
+
+        val eventTitle: TextView =
+            itemView.findViewById(R.id.eventTitle)
+
+        val eventVenue: TextView =
+            itemView.findViewById(R.id.eventVenue)
+
+        val eventDate: TextView =
+            itemView.findViewById(R.id.eventDate)
+
+        val priceBadge: View =
+            itemView.findViewById(R.id.priceBadge)
+    }
+
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int
+    ): EventViewHolder {
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.event_card, parent, false)
+
+        return EventViewHolder(view)
+    }
+
+    override fun onBindViewHolder(
+        holder: EventViewHolder,
+        position: Int
+    ) {
+        val event = events[position]
+
+        holder.eventTitle.text = event.name
+
+        holder.eventVenue.text = if (event.town.isNotBlank()) {
+            "${event.venue}, ${event.town}"
+        } else {
+            event.venue
+        }
+
+        holder.eventDate.text = formatDate(event.startTime)
+
+        // Hide price until we retrieve ticket information.
+        holder.priceBadge.visibility = View.GONE
+    }
+
+    override fun getItemCount(): Int = events.size
+
+    fun updateEvents(newEvents: List<Event>) {
+        events.clear()
+        events.addAll(newEvents)
+        notifyDataSetChanged()
+    }
+
+    private fun formatDate(dateTime: String): String {
+        return try {
+            val datePart = dateTime.substringBefore(" ")
+            val timePart = dateTime.substringAfter(" ").take(5)
+
+            val parsedDate = SimpleDateFormat(
+                "yyyy-MM-dd",
+                Locale.UK
+            ).parse(datePart)
+
+            val formattedDate = SimpleDateFormat(
+                "EEE, d MMM",
+                Locale.UK
+            ).format(parsedDate!!)
+
+            "$formattedDate • $timePart"
+        } catch (e: Exception) {
+            dateTime
+        }
+    }
+}
