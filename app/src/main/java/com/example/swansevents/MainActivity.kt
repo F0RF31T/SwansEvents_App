@@ -78,6 +78,17 @@ class MainActivity : AppCompatActivity() {
         )
 
         eventAdapter = EventAdapter()
+        val preferences = getSharedPreferences(
+            "user_profile",
+            MODE_PRIVATE
+        )
+
+        val preferredCategories = preferences.getStringSet(
+            "user_interests",
+            emptySet()
+        )?.toSet() ?: emptySet()
+
+        eventAdapter.setPreferredCategories(preferredCategories)
         eventList.adapter = eventAdapter
 
         eventAdapter.onEventClick = { event ->
@@ -177,6 +188,13 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_saved -> {
                     startActivity(
                         Intent(this, SavedEventsActivity::class.java)
+                    )
+                    true
+                }
+
+                R.id.nav_profile -> {
+                    startActivity(
+                        Intent(this, ProfileActivity::class.java)
                     )
                     true
                 }

@@ -217,6 +217,35 @@ class EventDetailActivity : AppCompatActivity() {
         findViewById<Chip>(R.id.detailEventCategory).text =
             eventTags.take(2).joinToString(" · ").ifBlank { "Event" }
 
+        // Share event details with other apps.
+        findViewById<ImageButton>(R.id.shareButton).setOnClickListener {
+
+            val venue = if (eventTown.isNotBlank()) {
+                "$eventVenue, $eventTown"
+            } else {
+                eventVenue
+            }
+
+            val shareText = """
+        Check out this event: $eventName
+
+        Date: ${formatDate(eventDate)}
+        Venue: $venue
+
+        Found on SwansEvents.
+    """.trimIndent()
+
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, eventName)
+                putExtra(Intent.EXTRA_TEXT, shareText)
+            }
+
+            startActivity(
+                Intent.createChooser(shareIntent, "Share event")
+            )
+        }
+
         // Return to the home screen.
         findViewById<ImageButton>(R.id.backButton).setOnClickListener {
             finish()

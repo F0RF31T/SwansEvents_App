@@ -100,6 +100,13 @@ class ScheduleActivity : AppCompatActivity() {
 
                 R.id.nav_schedule -> true
 
+                R.id.nav_profile -> {
+                    startActivity(
+                        Intent(this, ProfileActivity::class.java)
+                    )
+                    true
+                }
+
                 else -> false
             }
         }

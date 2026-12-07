@@ -19,6 +19,9 @@
             android:name=".ScheduleActivity"
             android:exported="false" />
         <activity
+            android:name=".ProfileActivity"
+            android:exported="false" />
+        <activity
             android:name=".SavedEventsActivity"
             android:exported="false" />
         <activity

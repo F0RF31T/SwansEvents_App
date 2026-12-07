@@ -14,6 +14,7 @@ class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
     private val allEvents = mutableListOf<Event>()
     private val events = mutableListOf<Event>()
     private var selectedCategory = "All"
+    private var preferredCategories = emptySet<String>()
     var onEventClick: ((Event) -> Unit)? = null
     class EventViewHolder(itemView: View) :
         RecyclerView.ViewHolder(itemView) {
@@ -77,20 +78,33 @@ class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
         filterEvents()
     }
 
+    fun setPreferredCategories(categories: Set<String>) {
+        preferredCategories = categories
+        filterEvents()
+    }
+
     private fun filterEvents() {
         events.clear()
 
-        if (selectedCategory == "All") {
-            events.addAll(allEvents)
+        val filteredEvents = if (selectedCategory == "All") {
+            allEvents
         } else {
-            events.addAll(
-                allEvents.filter { event ->
-                    event.tags.any { tag ->
-                        tag.contains(selectedCategory, ignoreCase = true)
-                    }
+            allEvents.filter { event ->
+                event.tags.any { tag ->
+                    tag.contains(selectedCategory, ignoreCase = true)
                 }
-            )
+            }
         }
+
+        val prioritisedEvents = filteredEvents.sortedByDescending { event ->
+            preferredCategories.count { preference ->
+                event.tags.any { tag ->
+                    tag.contains(preference, ignoreCase = true)
+                }
+            }
+        }
+
+        events.addAll(prioritisedEvents)
 
         notifyDataSetChanged()
     }
