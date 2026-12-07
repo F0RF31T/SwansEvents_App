@@ -11,8 +11,9 @@ import java.util.Locale
 
 class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
 
+    private val allEvents = mutableListOf<Event>()
     private val events = mutableListOf<Event>()
-
+    private var selectedCategory = "All"
     class EventViewHolder(itemView: View) :
         RecyclerView.ViewHolder(itemView) {
 
@@ -62,8 +63,31 @@ class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
     override fun getItemCount(): Int = events.size
 
     fun updateEvents(newEvents: List<Event>) {
+        allEvents.clear()
+        allEvents.addAll(newEvents)
+        filterEvents()
+    }
+
+    fun filterByCategory(category: String) {
+        selectedCategory = category
+        filterEvents()
+    }
+
+    private fun filterEvents() {
         events.clear()
-        events.addAll(newEvents)
+
+        if (selectedCategory == "All") {
+            events.addAll(allEvents)
+        } else {
+            events.addAll(
+                allEvents.filter { event ->
+                    event.tags.any { tag ->
+                        tag.contains(selectedCategory, ignoreCase = true)
+                    }
+                }
+            )
+        }
+
         notifyDataSetChanged()
     }
 

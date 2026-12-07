@@ -56,7 +56,8 @@
         <com.google.android.material.textfield.TextInputEditText
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="text" />
+            android:inputType="text"
+            android:imeOptions="actionSearch" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <HorizontalScrollView
@@ -69,6 +70,7 @@
         app:layout_constraintTop_toBottomOf="@id/searchLayout">
 
         <com.google.android.material.chip.ChipGroup
+            android:id="@+id/categoryChipGroup"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:paddingHorizontal="@dimen/space_m"
@@ -77,6 +79,7 @@
             app:singleSelection="true">
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/categoryAll"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -84,24 +87,28 @@
                 android:text="All" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/categoryMusic"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Music" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/categorySports"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Sports" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/categoryTheatre"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Arts &amp; Theatre" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/categoryFamily"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
