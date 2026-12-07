@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.chip.Chip
 import java.text.SimpleDateFormat
 import java.util.Locale
+import android.widget.Toast
 
 class EventDetailActivity : AppCompatActivity() {
 
@@ -20,10 +21,72 @@ class EventDetailActivity : AppCompatActivity() {
 
         // Retrieve the selected event's information.
         val eventName = intent.getStringExtra("event_name") ?: "Event"
+        val eventId = intent.getStringExtra("event_id") ?: ""
         val eventVenue = intent.getStringExtra("event_venue") ?: "Venue unavailable"
         val eventTown = intent.getStringExtra("event_town") ?: ""
         val eventDate = intent.getStringExtra("event_date") ?: ""
         val eventTags = intent.getStringArrayListExtra("event_tags") ?: arrayListOf()
+        // Access locally saved events.
+        val sharedPreferences = getSharedPreferences(
+            "saved_events",
+            MODE_PRIVATE
+        )
+
+        val saveButton = findViewById<ImageButton>(R.id.saveButton)
+
+        // Check whether this event is already bookmarked.
+        fun updateBookmarkAppearance(isSaved: Boolean) {
+            saveButton.setColorFilter(
+                getColor(
+                    if (isSaved) R.color.primary
+                    else R.color.on_surface
+                )
+            )
+
+            saveButton.contentDescription =
+                if (isSaved) "Remove saved event"
+                else "Save event"
+        }
+
+        val savedEventIds = sharedPreferences
+            .getStringSet("saved_event_ids", emptySet())
+            ?.toMutableSet() ?: mutableSetOf()
+
+        updateBookmarkAppearance(eventId in savedEventIds)
+
+        saveButton.setOnClickListener {
+
+            if (eventId.isBlank()) {
+                Toast.makeText(
+                    this,
+                    "Unable to save this event.",
+                    Toast.LENGTH_SHORT
+                ).show()
+                return@setOnClickListener
+            }
+
+            val isSaved = eventId in savedEventIds
+
+            if (isSaved) {
+                savedEventIds.remove(eventId)
+            } else {
+                savedEventIds.add(eventId)
+            }
+
+            // Save the updated list locally.
+            sharedPreferences.edit()
+                .putStringSet("saved_event_ids", savedEventIds)
+                .apply()
+
+            updateBookmarkAppearance(!isSaved)
+
+            Toast.makeText(
+                this,
+                if (isSaved) "Event removed from saved events"
+                else "Event saved",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
 
         // Display the event information.
         findViewById<TextView>(R.id.detailEventTitle).text = eventName

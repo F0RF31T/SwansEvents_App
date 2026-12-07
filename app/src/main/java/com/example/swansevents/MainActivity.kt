@@ -54,6 +54,7 @@ class MainActivity : AppCompatActivity() {
         eventAdapter.onEventClick = { event ->
 
             val intent = Intent(this, EventDetailActivity::class.java).apply {
+                putExtra("event_id", event.eventId)
                 putExtra("event_name", event.name)
                 putExtra("event_venue", event.venue)
                 putExtra("event_town", event.town)
