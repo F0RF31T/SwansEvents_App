@@ -1,23 +1,27 @@
-
 package com.example.swansevents
 
+import android.content.Context
 import android.content.Intent
-import com.google.android.material.chip.Chip
-import com.google.android.material.chip.ChipGroup
 import android.os.Bundle
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import android.content.Context
+import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputLayout
 
 class MainActivity : AppCompatActivity() {
 
+    private var selectedLocation = "Swansea"
     private lateinit var eventAdapter: EventAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,6 +29,31 @@ class MainActivity : AppCompatActivity() {
 
         enableEdgeToEdge()
         setContentView(R.layout.activity_home)
+
+        val locationText = findViewById<TextView>(R.id.locationText)
+
+        locationText.setOnClickListener {
+            val locationInput = EditText(this).apply {
+                setText(selectedLocation)
+                hint = "Enter a city or location"
+                setSelection(text.length)
+            }
+
+            AlertDialog.Builder(this)
+                .setTitle("Choose location")
+                .setView(locationInput)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Use location") { _, _ ->
+                    val newLocation = locationInput.text.toString().trim()
+
+                    if (newLocation.isNotBlank()) {
+                        selectedLocation = newLocation
+                        locationText.text = "$selectedLocation, UK"
+                        loadEvents("events in $selectedLocation")
+                    }
+                }
+                .show()
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(
             findViewById(R.id.main)
@@ -52,7 +81,6 @@ class MainActivity : AppCompatActivity() {
         eventList.adapter = eventAdapter
 
         eventAdapter.onEventClick = { event ->
-
             val intent = Intent(this, EventDetailActivity::class.java).apply {
                 putExtra("event_id", event.eventId)
                 putExtra("event_name", event.name)
@@ -76,7 +104,6 @@ class MainActivity : AppCompatActivity() {
         )
 
         categoryChipGroup.setOnCheckedStateChangeListener { group, checkedIds ->
-
             if (checkedIds.isNotEmpty()) {
                 val selectedChip = group.findViewById<Chip>(
                     checkedIds[0]
@@ -88,17 +115,15 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Load the initial Swansea events.
-        loadEvents("events in Swansea")
+        // Load events for the selected location.
+        loadEvents("events in $selectedLocation")
 
         // Configure the search bar.
         val searchLayout = findViewById<TextInputLayout>(
             R.id.searchLayout
         )
 
-        searchLayout.editText?.setOnEditorActionListener {
-                _, actionId, _ ->
-
+        searchLayout.editText?.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
 
                 val searchTerm = searchLayout.editText
@@ -108,9 +133,9 @@ class MainActivity : AppCompatActivity() {
                     .orEmpty()
 
                 val query = if (searchTerm.isBlank()) {
-                    "events in Swansea"
+                    "events in $selectedLocation"
                 } else {
-                    "$searchTerm in Swansea"
+                    "$searchTerm in $selectedLocation"
                 }
 
                 loadEvents(query)
@@ -131,7 +156,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        val bottomNav = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(
+        // Configure bottom navigation.
+        val bottomNav = findViewById<BottomNavigationView>(
             R.id.bottomNav
         )
 
@@ -156,13 +182,12 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
 
-        findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(
+        findViewById<BottomNavigationView>(
             R.id.bottomNav
         ).selectedItemId = R.id.nav_home
     }
 
     private fun loadEvents(query: String) {
-
         DataThistleApi.searchEvents(
             query = query,
 
