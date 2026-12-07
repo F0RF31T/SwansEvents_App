@@ -18,6 +18,10 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputLayout
+import android.app.DatePickerDialog
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
@@ -50,6 +54,49 @@ class MainActivity : AppCompatActivity() {
                         selectedLocation = newLocation
                         locationText.text = "$selectedLocation, UK"
                         loadEvents("events in $selectedLocation")
+                    }
+                }
+                .show()
+        }
+
+        val filterButton = findViewById<android.widget.ImageButton>(
+            R.id.filterButton
+        )
+
+        filterButton.setOnClickListener {
+            val options = arrayOf(
+                "Choose a date",
+                "Clear date filter"
+            )
+
+            AlertDialog.Builder(this)
+                .setTitle("Filter events")
+                .setItems(options) { _, which ->
+                    when (which) {
+                        0 -> {
+                            val calendar = Calendar.getInstance()
+
+                            DatePickerDialog(
+                                this,
+                                { _, year, month, dayOfMonth ->
+                                    val selectedCalendar = Calendar.getInstance().apply {
+                                        set(year, month, dayOfMonth)
+                                    }
+
+                                    val formattedDate = SimpleDateFormat(
+                                        "yyyy-MM-dd",
+                                        Locale.UK
+                                    ).format(selectedCalendar.time)
+
+                                    eventAdapter.filterByDate(formattedDate)
+                                },
+                                calendar.get(Calendar.YEAR),
+                                calendar.get(Calendar.MONTH),
+                                calendar.get(Calendar.DAY_OF_MONTH)
+                            ).show()
+                        }
+
+                        1 -> eventAdapter.filterByDate(null)
                     }
                 }
                 .show()

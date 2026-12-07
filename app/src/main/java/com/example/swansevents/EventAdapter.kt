@@ -14,6 +14,7 @@ class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
     private val allEvents = mutableListOf<Event>()
     private val events = mutableListOf<Event>()
     private var selectedCategory = "All"
+    private var selectedDate: String? = null
     private var preferredCategories = emptySet<String>()
     var onEventClick: ((Event) -> Unit)? = null
     class EventViewHolder(itemView: View) :
@@ -78,6 +79,11 @@ class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
         filterEvents()
     }
 
+    fun filterByDate(date: String?) {
+        selectedDate = date
+        filterEvents()
+    }
+
     fun setPreferredCategories(categories: Set<String>) {
         preferredCategories = categories
         filterEvents()
@@ -86,14 +92,17 @@ class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
     private fun filterEvents() {
         events.clear()
 
-        val filteredEvents = if (selectedCategory == "All") {
-            allEvents
-        } else {
-            allEvents.filter { event ->
-                event.tags.any { tag ->
-                    tag.contains(selectedCategory, ignoreCase = true)
-                }
-            }
+        val filteredEvents = allEvents.filter { event ->
+
+            val matchesCategory = selectedCategory == "All" ||
+                    event.tags.any { tag ->
+                        tag.contains(selectedCategory, ignoreCase = true)
+                    }
+
+            val matchesDate = selectedDate == null ||
+                    event.startTime.substringBefore(" ") == selectedDate
+
+            matchesCategory && matchesDate
         }
 
         val prioritisedEvents = filteredEvents.sortedByDescending { event ->
