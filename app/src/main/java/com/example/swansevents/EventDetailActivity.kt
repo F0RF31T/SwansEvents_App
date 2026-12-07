@@ -122,6 +122,13 @@ class EventDetailActivity : AppCompatActivity() {
                         .putStringSet("booked_event_data", bookedData)
                         .apply()
 
+                    EventReminderScheduler.scheduleReminders(
+                        this,
+                        eventId,
+                        eventName,
+                        eventDate
+                    )
+
                     Toast.makeText(
                         this,
                         "Event added to your schedule!",

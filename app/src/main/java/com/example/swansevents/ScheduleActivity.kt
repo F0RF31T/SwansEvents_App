@@ -11,14 +11,39 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import org.json.JSONObject
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 
 class ScheduleActivity : AppCompatActivity() {
 
     private lateinit var scheduleAdapter: ScheduleAdapter
 
+    private val notificationPermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { isGranted ->
+            if (isGranted) {
+                // Notification permission granted.
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_schedule)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(
+                Manifest.permission.POST_NOTIFICATIONS
+            )
+        }
 
         val scheduleList = findViewById<RecyclerView>(
             R.id.scheduleList
@@ -67,6 +92,11 @@ class ScheduleActivity : AppCompatActivity() {
                         .putStringSet("booked_event_ids", bookedIds)
                         .putStringSet("booked_event_data", bookedData)
                         .apply()
+
+                    EventReminderScheduler.cancelReminders(
+                        this,
+                        event.eventId
+                    )
 
                     loadBookedEvents()
                 }
