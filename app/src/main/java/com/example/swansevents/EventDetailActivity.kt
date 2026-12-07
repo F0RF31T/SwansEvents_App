@@ -2,6 +2,7 @@
 package com.example.swansevents
 
 import android.content.Intent
+import org.json.JSONObject
 import android.net.Uri
 import android.widget.Button
 import android.os.Bundle
@@ -12,6 +13,7 @@ import com.google.android.material.chip.Chip
 import java.text.SimpleDateFormat
 import java.util.Locale
 import android.widget.Toast
+import kotlin.collections.arrayListOf
 
 class EventDetailActivity : AppCompatActivity() {
 
@@ -52,7 +54,12 @@ class EventDetailActivity : AppCompatActivity() {
             .getStringSet("saved_event_ids", emptySet())
             ?.toMutableSet() ?: mutableSetOf()
 
+        val savedEventData = sharedPreferences
+            .getStringSet("saved_event_data", emptySet())
+            ?.toMutableSet() ?: mutableSetOf()
+
         updateBookmarkAppearance(eventId in savedEventIds)
+
 
         saveButton.setOnClickListener {
 
@@ -68,14 +75,38 @@ class EventDetailActivity : AppCompatActivity() {
             val isSaved = eventId in savedEventIds
 
             if (isSaved) {
+                // Remove the event from saved events.
                 savedEventIds.remove(eventId)
+
+                savedEventData.removeAll { savedData ->
+                    JSONObject(savedData).optString("eventId") == eventId
+                }
+
             } else {
+                // Create and store the event details.
                 savedEventIds.add(eventId)
+
+                val eventData = JSONObject().apply {
+                    put("eventId", eventId)
+                    put("name", eventName)
+                    put("venue", eventVenue)
+                    put("town", eventTown)
+                    put("startTime", eventDate)
+                    put("endTime", "")
+
+                    put("latitude", intent.getDoubleExtra("event_latitude", 0.0))
+                    put("longitude", intent.getDoubleExtra("event_longitude", 0.0))
+
+                    put("tags", org.json.JSONArray(eventTags))
+                }
+
+                savedEventData.add(eventData.toString())
             }
 
-            // Save the updated list locally.
+            // Save both IDs and event details.
             sharedPreferences.edit()
                 .putStringSet("saved_event_ids", savedEventIds)
+                .putStringSet("saved_event_data", savedEventData)
                 .apply()
 
             updateBookmarkAppearance(!isSaved)
@@ -87,6 +118,7 @@ class EventDetailActivity : AppCompatActivity() {
                 Toast.LENGTH_SHORT
             ).show()
         }
+
 
         // Display the event information.
         findViewById<TextView>(R.id.detailEventTitle).text = eventName

@@ -130,6 +130,35 @@ class MainActivity : AppCompatActivity() {
                 false
             }
         }
+
+        val bottomNav = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(
+            R.id.bottomNav
+        )
+
+        bottomNav.selectedItemId = R.id.nav_home
+
+        bottomNav.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_home -> true
+
+                R.id.nav_saved -> {
+                    startActivity(
+                        Intent(this, SavedEventsActivity::class.java)
+                    )
+                    true
+                }
+
+                else -> false
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(
+            R.id.bottomNav
+        ).selectedItemId = R.id.nav_home
     }
 
     private fun loadEvents(query: String) {

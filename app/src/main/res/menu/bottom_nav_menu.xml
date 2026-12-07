@@ -9,9 +9,9 @@
         android:icon="@drawable/outline_document_search_24"
         android:title="Search" />
     <item
-        android:id="@+id/nav_map"
-        android:icon="@drawable/place"
-        android:title="Map" />
+        android:id="@+id/nav_saved"
+        android:icon="@drawable/bookmark"
+        android:title="Saved" />
     <item
         android:id="@+id/nav_schedule"
         android:icon="@drawable/calendar"
