@@ -22,17 +22,43 @@ import android.app.DatePickerDialog
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import android.Manifest
+import com.google.android.gms.tasks.CancellationTokenSource
+import android.content.pm.PackageManager
+import android.location.Geocoder
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
 
     private var selectedLocation = "Swansea"
     private lateinit var eventAdapter: EventAdapter
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
+
+    private val locationPermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestMultiplePermissions()
+        ) { permissions ->
+            val granted =
+                permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true ||
+                        permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
+
+            if (granted) {
+                getDeviceLocation()
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()
         setContentView(R.layout.activity_home)
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
 
         val locationText = findViewById<TextView>(R.id.locationText)
 
@@ -249,6 +275,26 @@ class MainActivity : AppCompatActivity() {
                 else -> false
             }
         }
+
+        if (
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            getDeviceLocation()
+        } else {
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                )
+            )
+        }
     }
 
     override fun onResume() {
@@ -283,5 +329,79 @@ class MainActivity : AppCompatActivity() {
                 ).show()
             }
         )
+    }
+
+    private fun getDeviceLocation() {
+        if (
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED &&
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
+        fusedLocationClient.getCurrentLocation(
+            Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+            CancellationTokenSource().token
+        ).addOnSuccessListener { location ->
+
+            if (location == null) {
+                Toast.makeText(
+                    this,
+                    "Unable to detect location. Please choose manually.",
+                    Toast.LENGTH_LONG
+                ).show()
+                return@addOnSuccessListener
+            }
+
+            val executor = Executors.newSingleThreadExecutor()
+
+            executor.execute {
+                try {
+                    @Suppress("DEPRECATION")
+                    val addresses = Geocoder(
+                        this,
+                        Locale.UK
+                    ).getFromLocation(
+                        location.latitude,
+                        location.longitude,
+                        1
+                    )
+
+                    val city = addresses
+                        ?.firstOrNull()
+                        ?.locality
+                        ?: addresses?.firstOrNull()?.subAdminArea
+
+                    runOnUiThread {
+                        if (!city.isNullOrBlank()) {
+                            selectedLocation = city
+
+                            findViewById<TextView>(
+                                R.id.locationText
+                            ).text = "$selectedLocation, UK"
+
+                            loadEvents("events in $selectedLocation")
+                        }
+                    }
+
+                } catch (e: Exception) {
+                    runOnUiThread {
+                        Toast.makeText(
+                            this,
+                            "Could not determine your location.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                } finally {
+                    executor.shutdown()
+                }
+            }
+        }
     }
 }
