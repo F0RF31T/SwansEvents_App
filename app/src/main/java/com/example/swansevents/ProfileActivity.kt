@@ -73,7 +73,7 @@ class ProfileActivity : AppCompatActivity() {
 
         bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
-                R.id.nav_home, R.id.nav_search -> {
+                R.id.nav_home -> {
                     startActivity(
                         Intent(this, MainActivity::class.java).apply {
                             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
