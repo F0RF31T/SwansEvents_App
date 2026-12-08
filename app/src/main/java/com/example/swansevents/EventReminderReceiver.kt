@@ -8,10 +8,22 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import com.google.firebase.auth.FirebaseAuth
 
 class EventReminderReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
+
+        // Only display reminders belonging to the currently signed-in account.
+        val reminderUri = intent.data ?: return
+        val reminderUserId = reminderUri.pathSegments.getOrNull(0)
+            ?: return
+
+        val currentUserId = FirebaseAuth.getInstance().currentUser?.uid
+
+        if (currentUserId != reminderUserId) {
+            return
+        }
 
         val eventName = intent.getStringExtra("event_name")
             ?: "Your upcoming event"
@@ -46,8 +58,7 @@ class EventReminderReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .build()
 
-        val notificationId = intent.data?.toString()?.hashCode()
-            ?: System.currentTimeMillis().toInt()
+        val notificationId = reminderUri.toString().hashCode()
 
         try {
             NotificationManagerCompat.from(context).notify(
