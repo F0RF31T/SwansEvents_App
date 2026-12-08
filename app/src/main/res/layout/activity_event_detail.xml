@@ -79,22 +79,88 @@
                     app:drawableStartCompat="@drawable/place"
                     app:drawableTint="@color/primary" />
 
+                <!-- Event-day weather -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/weatherCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_s"
+                    android:layout_marginTop="@dimen/space_m"
                     app:cardBackgroundColor="@color/surface"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="0dp"
                     app:strokeColor="@color/outline"
                     app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/space_m">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Event-day weather"
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
+                            android:textColor="@color/on_surface" />
+
+                        <TextView
+                            android:id="@+id/weatherStatus"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_s"
+                            android:text="Checking forecast..."
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="@color/on_surface" />
+
+                        <LinearLayout
+                            android:id="@+id/weatherDetails"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_s"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:id="@+id/weatherDescription"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="?attr/textAppearanceTitleLarge"
+                                android:textColor="@color/primary" />
+
+                            <TextView
+                                android:id="@+id/weatherTemperature"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_s"
+                                android:textAppearance="?attr/textAppearanceBodyLarge"
+                                android:textColor="@color/on_surface" />
+
+                            <TextView
+                                android:id="@+id/weatherRain"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_s"
+                                android:textAppearance="?attr/textAppearanceBodyMedium"
+                                android:textColor="@color/on_surface" />
+
+                            <TextView
+                                android:id="@+id/weatherAdvice"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_s"
+                                android:textAppearance="?attr/textAppearanceBodyMedium"
+                                android:textColor="@color/primary" />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.chip.ChipGroup
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_s">
-                </com.google.android.material.chip.ChipGroup>
+                    android:layout_marginTop="@dimen/space_s" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -186,6 +252,7 @@
             android:layout_height="56dp"
             android:layout_weight="1"
             android:text="Buy tickets" />
+
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

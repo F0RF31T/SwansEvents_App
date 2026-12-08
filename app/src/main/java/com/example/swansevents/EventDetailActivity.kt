@@ -2,37 +2,43 @@
 package com.example.swansevents
 
 import android.content.Intent
-import org.json.JSONObject
 import android.net.Uri
-import android.widget.Button
 import android.os.Bundle
+import android.view.View
+import android.widget.Button
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.cardview.widget.CardView
+import coil.load
 import com.google.android.material.chip.Chip
+import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Locale
-import android.widget.Toast
-import kotlin.collections.arrayListOf
-import androidx.appcompat.app.AlertDialog
-import android.widget.ImageView
-import coil.load
 
 class EventDetailActivity : AppCompatActivity() {
 
-    override fun onCreate(InstanceState: Bundle?) {
-        super.onCreate(InstanceState)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_event_detail)
 
-        // Retrieve the selected event's information.
+        // Retrieve selected event information.
         val eventName = intent.getStringExtra("event_name") ?: "Event"
         val eventId = intent.getStringExtra("event_id") ?: ""
-        val eventVenue = intent.getStringExtra("event_venue") ?: "Venue unavailable"
+        val eventVenue = intent.getStringExtra("event_venue")
+            ?: "Venue unavailable"
         val eventTown = intent.getStringExtra("event_town") ?: ""
         val eventDate = intent.getStringExtra("event_date") ?: ""
         val eventImageUrl = intent.getStringExtra("event_image_url")
-        val eventTags = intent.getStringArrayListExtra("event_tags") ?: arrayListOf()
-        // Access locally  events.
+        val eventTags = intent.getStringArrayListExtra("event_tags")
+            ?: arrayListOf()
+
+        val latitude = intent.getDoubleExtra("event_latitude", 0.0)
+        val longitude = intent.getDoubleExtra("event_longitude", 0.0)
+
         val sharedPreferences = AccountStorage.getPreferences(
             this,
             "saved_events"
@@ -40,7 +46,7 @@ class EventDetailActivity : AppCompatActivity() {
 
         val saveButton = findViewById<ImageButton>(R.id.saveButton)
 
-        // Check whether this event is already bookmarked.
+        // Update bookmark appearance.
         fun updateBookmarkAppearance(isSaved: Boolean) {
             saveButton.setColorFilter(
                 getColor(
@@ -54,7 +60,10 @@ class EventDetailActivity : AppCompatActivity() {
                 else "Save event"
         }
 
-        // Handle booking confirmation separately from saved events.
+        // Display event-day weather.
+        loadEventWeather(latitude, longitude, eventDate)
+
+        // Handle booking confirmation.
         val scheduleButton = findViewById<Button>(R.id.scheduleButton)
 
         scheduleButton.setOnClickListener {
@@ -108,15 +117,8 @@ class EventDetailActivity : AppCompatActivity() {
                         put("startTime", eventDate)
                         put("endTime", "")
                         put("imageUrl", eventImageUrl ?: "")
-
-                        put(
-                            "latitude",
-                            intent.getDoubleExtra("event_latitude", 0.0)
-                        )
-                        put(
-                            "longitude",
-                            intent.getDoubleExtra("event_longitude", 0.0)
-                        )
+                        put("latitude", latitude)
+                        put("longitude", longitude)
                         put("tags", org.json.JSONArray(eventTags))
                     }
 
@@ -143,6 +145,7 @@ class EventDetailActivity : AppCompatActivity() {
                 .show()
         }
 
+        // Load saved event information.
         val savedEventIds = sharedPreferences
             .getStringSet("saved_event_ids", emptySet())
             ?.toMutableSet() ?: mutableSetOf()
@@ -153,7 +156,7 @@ class EventDetailActivity : AppCompatActivity() {
 
         updateBookmarkAppearance(eventId in savedEventIds)
 
-
+        // Save or remove the event.
         saveButton.setOnClickListener {
 
             if (eventId.isBlank()) {
@@ -168,7 +171,6 @@ class EventDetailActivity : AppCompatActivity() {
             val isSaved = eventId in savedEventIds
 
             if (isSaved) {
-                // Remove the event from saved events.
                 savedEventIds.remove(eventId)
 
                 savedEventData.removeAll { savedData ->
@@ -176,7 +178,6 @@ class EventDetailActivity : AppCompatActivity() {
                 }
 
             } else {
-                // Create and store the event details.
                 savedEventIds.add(eventId)
 
                 val eventData = JSONObject().apply {
@@ -187,16 +188,14 @@ class EventDetailActivity : AppCompatActivity() {
                     put("startTime", eventDate)
                     put("endTime", "")
                     put("imageUrl", eventImageUrl ?: "")
-                    put("latitude", intent.getDoubleExtra("event_latitude", 0.0))
-                    put("longitude", intent.getDoubleExtra("event_longitude", 0.0))
-
+                    put("latitude", latitude)
+                    put("longitude", longitude)
                     put("tags", org.json.JSONArray(eventTags))
                 }
 
                 savedEventData.add(eventData.toString())
             }
 
-            // Save both IDs and event details.
             sharedPreferences.edit()
                 .putStringSet("saved_event_ids", savedEventIds)
                 .putStringSet("saved_event_data", savedEventData)
@@ -212,8 +211,7 @@ class EventDetailActivity : AppCompatActivity() {
             ).show()
         }
 
-
-        // Display the event information.
+        // Display event information.
         findViewById<ImageView>(R.id.detailEventImage).load(eventImageUrl) {
             crossfade(true)
         }
@@ -233,7 +231,7 @@ class EventDetailActivity : AppCompatActivity() {
         findViewById<Chip>(R.id.detailEventCategory).text =
             eventTags.take(2).joinToString(" · ").ifBlank { "Event" }
 
-        // Share event details with other apps.
+        // Share event details.
         findViewById<ImageButton>(R.id.shareButton).setOnClickListener {
 
             val venue = if (eventTown.isNotBlank()) {
@@ -243,13 +241,13 @@ class EventDetailActivity : AppCompatActivity() {
             }
 
             val shareText = """
-        Check out this event: $eventName
+                Check out this event: $eventName
 
-        Date: ${formatDate(eventDate)}
-        Venue: $venue
+                Date: ${formatDate(eventDate)}
+                Venue: $venue
 
-        Found on SwansEvents.
-    """.trimIndent()
+                Found on SwansEvents.
+            """.trimIndent()
 
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
@@ -262,15 +260,12 @@ class EventDetailActivity : AppCompatActivity() {
             )
         }
 
-        // Return to the home screen.
+        // Return to home screen.
         findViewById<ImageButton>(R.id.backButton).setOnClickListener {
             finish()
         }
 
-        // Open Google Maps with directions to the event.
-        val latitude = intent.getDoubleExtra("event_latitude", 0.0)
-        val longitude = intent.getDoubleExtra("event_longitude", 0.0)
-
+        // Open Google Maps with directions.
         val destination = if (latitude != 0.0 && longitude != 0.0) {
             "$latitude,$longitude"
         } else {
@@ -286,6 +281,68 @@ class EventDetailActivity : AppCompatActivity() {
 
             startActivity(Intent(Intent.ACTION_VIEW, mapsUri))
         }
+    }
+
+    private fun loadEventWeather(
+        latitude: Double,
+        longitude: Double,
+        eventDate: String
+    ) {
+        val status = findViewById<TextView>(R.id.weatherStatus)
+        val details = findViewById<View>(R.id.weatherDetails)
+
+        status.text = "Checking event-day forecast..."
+        details.visibility = View.GONE
+
+        WeatherApi.getEventWeather(
+            latitude = latitude,
+            longitude = longitude,
+            eventDate = eventDate,
+
+            onSuccess = { weather ->
+
+                status.text = "Forecast for your event"
+                details.visibility = View.VISIBLE
+
+                findViewById<TextView>(
+                    R.id.weatherDescription
+                ).text = weather.description
+
+                findViewById<TextView>(
+                    R.id.weatherTemperature
+                ).text = String.format(
+                    Locale.UK,
+                    "High: %.1f°C    Low: %.1f°C",
+                    weather.maxTemperature,
+                    weather.minTemperature
+                )
+
+                findViewById<TextView>(
+                    R.id.weatherRain
+                ).text = "Chance of rain: ${weather.precipitationChance}%"
+
+                findViewById<TextView>(
+                    R.id.weatherAdvice
+                ).text = when {
+                    weather.precipitationChance >= 60 ->
+                        "Consider bringing an umbrella or waterproof jacket."
+
+                    weather.maxTemperature <= 10 ->
+                        "Dress warmly for your event."
+
+                    weather.maxTemperature >= 25 ->
+                        "Stay hydrated and dress comfortably."
+
+                    else ->
+                        "Check the forecast again closer to your event."
+                }
+            },
+
+            onError = { message ->
+                status.text = message
+                details.visibility = View.GONE
+            }
+        )
     }
 
     private fun formatDate(dateTime: String): String {
@@ -304,6 +361,7 @@ class EventDetailActivity : AppCompatActivity() {
             ).format(parsedDate!!)
 
             "$formattedDate · $timePart"
+
         } catch (e: Exception) {
             dateTime
         }
