@@ -89,9 +89,9 @@ class SavedEventsActivity : AppCompatActivity() {
 
     private fun loadSavedEvents(emptyMessage: TextView) {
 
-        val sharedPreferences = getSharedPreferences(
-            "saved_events",
-            MODE_PRIVATE
+        val sharedPreferences = AccountStorage.getPreferences(
+            this,
+            "saved_events"
         )
 
         val savedData = sharedPreferences.getStringSet(

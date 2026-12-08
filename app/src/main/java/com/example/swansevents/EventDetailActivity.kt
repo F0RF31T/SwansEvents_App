@@ -33,9 +33,9 @@ class EventDetailActivity : AppCompatActivity() {
         val eventImageUrl = intent.getStringExtra("event_image_url")
         val eventTags = intent.getStringArrayListExtra("event_tags") ?: arrayListOf()
         // Access locally saved events.
-        val sharedPreferences = getSharedPreferences(
-            "saved_events",
-            MODE_PRIVATE
+        val sharedPreferences = AccountStorage.getPreferences(
+            this,
+            "saved_events"
         )
 
         val saveButton = findViewById<ImageButton>(R.id.saveButton)
@@ -76,9 +76,9 @@ class EventDetailActivity : AppCompatActivity() {
                 .setNegativeButton("Not yet", null)
                 .setPositiveButton("Yes, I've booked") { _, _ ->
 
-                    val bookedPreferences = getSharedPreferences(
-                        "booked_events",
-                        MODE_PRIVATE
+                    val bookedPreferences = AccountStorage.getPreferences(
+                        this,
+                        "booked_events"
                     )
 
                     val bookedIds = bookedPreferences

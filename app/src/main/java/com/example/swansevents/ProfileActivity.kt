@@ -7,20 +7,41 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.chip.Chip
+import android.widget.Toast
+import com.google.android.material.button.MaterialButton
+import com.google.firebase.auth.FirebaseAuth
+import android.widget.TextView
 
 class ProfileActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_profile)
+        val profileEmail = findViewById<TextView>(R.id.profileEmail)
+        val logoutButton = findViewById<MaterialButton>(R.id.logoutButton)
+
+        profileEmail.text = FirebaseAuth.getInstance().currentUser?.email
+            ?: "No account email found"
+
+        logoutButton.setOnClickListener {
+            FirebaseAuth.getInstance().signOut()
+
+            Toast.makeText(this, "You have been logged out", Toast.LENGTH_SHORT).show()
+
+            val intent = Intent(this, LoginActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intent)
+            finish()
+        }
 
         val interestChipGroup = findViewById<ChipGroup>(
             R.id.interestChipGroup
         )
 
-        val preferences = getSharedPreferences(
-            "user_profile",
-            MODE_PRIVATE
+        val preferences = AccountStorage.getPreferences(
+            this,
+            "user_profile"
         )
 
         val savedInterests = preferences.getStringSet(

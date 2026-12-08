@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import java.text.SimpleDateFormat
 import java.util.Locale
+import android.net.Uri
+import com.google.firebase.auth.FirebaseAuth
 
 object EventReminderScheduler {
 
@@ -15,6 +17,9 @@ object EventReminderScheduler {
         eventName: String,
         startTime: String
     ) {
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+            ?: return
+
         val dateFormats = listOf(
             "yyyy-MM-dd HH:mm:ss",
             "yyyy-MM-dd HH:mm",
@@ -52,6 +57,7 @@ object EventReminderScheduler {
                 ).apply {
                     putExtra("event_name", eventName)
                     putExtra("reminder_type", reminderType)
+                    data = Uri.parse("swansEvents://reminder/$userId/$eventId/$index")
                 }
 
                 val pendingIntent = PendingIntent.getBroadcast(
@@ -75,6 +81,9 @@ object EventReminderScheduler {
         context: Context,
         eventId: String
     ) {
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+            ?: return
+
         val alarmManager = context.getSystemService(
             Context.ALARM_SERVICE
         ) as AlarmManager
@@ -84,7 +93,9 @@ object EventReminderScheduler {
             val intent = Intent(
                 context,
                 EventReminderReceiver::class.java
-            )
+            ).apply {
+                data = Uri.parse("swansEvents://reminder/$userId/$eventId/$index")
+            }
 
             val pendingIntent = PendingIntent.getBroadcast(
                 context,

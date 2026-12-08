@@ -64,9 +64,9 @@ class ScheduleActivity : AppCompatActivity() {
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Remove") { _, _ ->
 
-                    val preferences = getSharedPreferences(
-                        "booked_events",
-                        MODE_PRIVATE
+                    val preferences = AccountStorage.getPreferences(
+                        this,
+                        "booked_events"
                     )
 
                     val bookedIds = preferences
@@ -146,9 +146,9 @@ class ScheduleActivity : AppCompatActivity() {
 
     private fun loadBookedEvents() {
 
-        val preferences = getSharedPreferences(
-            "booked_events",
-            MODE_PRIVATE
+        val preferences = AccountStorage.getPreferences(
+            this,
+            "booked_events"
         )
 
         val bookedData = preferences.getStringSet(

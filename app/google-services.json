@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "472134930058",
+    "project_id": "swansevents-f62e6",
+    "storage_bucket": "swansevents-f62e6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:472134930058:android:5db017cb66f6fa8734a773",
+        "android_client_info": {
+          "package_name": "com.example.swansevents"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDsctXFb2LiFFasM1uW_Wj2deZfwQz8kgE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

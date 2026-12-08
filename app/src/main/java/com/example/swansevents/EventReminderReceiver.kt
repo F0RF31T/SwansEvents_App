@@ -46,9 +46,12 @@ class EventReminderReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .build()
 
+        val notificationId = intent.data?.toString()?.hashCode()
+            ?: System.currentTimeMillis().toInt()
+
         try {
             NotificationManagerCompat.from(context).notify(
-                System.currentTimeMillis().toInt(),
+                notificationId,
                 notification
             )
         } catch (_: SecurityException) {
