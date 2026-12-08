@@ -1,4 +1,3 @@
-
 package com.example.swansevents
 
 import android.content.Intent
@@ -12,12 +11,31 @@ import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 
-class ScheduleAdapter : RecyclerView.Adapter<ScheduleAdapter.ScheduleViewHolder>() {
+class ScheduleAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val events = mutableListOf<Event>()
+    private val items = mutableListOf<ScheduleItem>()
+
     var onRemoveBooking: ((Event) -> Unit)? = null
+
+    private sealed class ScheduleItem {
+        data class DateHeader(val date: String, val count: Int) : ScheduleItem()
+        data class EventItem(val event: Event) : ScheduleItem()
+    }
+
+    companion object {
+        private const val TYPE_HEADER = 0
+        private const val TYPE_EVENT = 1
+    }
+
+    class DateHeaderViewHolder(itemView: View) :
+        RecyclerView.ViewHolder(itemView) {
+        val heading: TextView =
+            itemView.findViewById(R.id.scheduleDateHeader)
+    }
 
     class ScheduleViewHolder(itemView: View) :
         RecyclerView.ViewHolder(itemView) {
@@ -30,22 +48,61 @@ class ScheduleAdapter : RecyclerView.Adapter<ScheduleAdapter.ScheduleViewHolder>
             itemView.findViewById(R.id.calendarButton)
     }
 
+    override fun getItemViewType(position: Int): Int {
+        return when (items[position]) {
+            is ScheduleItem.DateHeader -> TYPE_HEADER
+            is ScheduleItem.EventItem -> TYPE_EVENT
+        }
+    }
+
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
-    ): ScheduleViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.schedule, parent, false)
+    ): RecyclerView.ViewHolder {
 
-        return ScheduleViewHolder(view)
+        val inflater = LayoutInflater.from(parent.context)
+
+        return if (viewType == TYPE_HEADER) {
+            DateHeaderViewHolder(
+                inflater.inflate(
+                    R.layout.schedule_date_header,
+                    parent,
+                    false
+                )
+            )
+        } else {
+            ScheduleViewHolder(
+                inflater.inflate(
+                    R.layout.schedule,
+                    parent,
+                    false
+                )
+            )
+        }
     }
 
     override fun onBindViewHolder(
-        holder: ScheduleViewHolder,
+        holder: RecyclerView.ViewHolder,
         position: Int
     ) {
-        val event = events[position]
+        when (val item = items[position]) {
 
+            is ScheduleItem.DateHeader -> {
+                (holder as DateHeaderViewHolder).heading.text =
+                    "${item.date} · ${item.count} " +
+                            if (item.count == 1) "event" else "events"
+            }
+
+            is ScheduleItem.EventItem -> {
+                bindEvent(holder as ScheduleViewHolder, item.event)
+            }
+        }
+    }
+
+    private fun bindEvent(
+        holder: ScheduleViewHolder,
+        event: Event
+    ) {
         holder.time.text = event.startTime
             .substringAfter(" ", "")
             .take(5)
@@ -88,8 +145,14 @@ class ScheduleAdapter : RecyclerView.Adapter<ScheduleAdapter.ScheduleViewHolder>
                         .filter { it.isNotBlank() }
                         .joinToString(", ")
                 )
-                putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, date.time)
-                putExtra(CalendarContract.Events.DESCRIPTION, "Booked through SwansEvents")
+                putExtra(
+                    CalendarContract.EXTRA_EVENT_BEGIN_TIME,
+                    date.time
+                )
+                putExtra(
+                    CalendarContract.Events.DESCRIPTION,
+                    "Booked through SwansEvents"
+                )
             }
 
             try {
@@ -104,12 +167,56 @@ class ScheduleAdapter : RecyclerView.Adapter<ScheduleAdapter.ScheduleViewHolder>
         }
     }
 
-    override fun getItemCount(): Int = events.size
+    override fun getItemCount(): Int = items.size
 
     fun updateEvents(newEvents: List<Event>) {
         events.clear()
         events.addAll(newEvents)
+
+        items.clear()
+
+        val groupedEvents = events
+            .sortedWith(
+                compareBy<Event>(
+                    { parseEventDate(it.startTime)?.time ?: Long.MAX_VALUE },
+                    { it.startTime }
+                )
+            )
+            .groupBy { getDateKey(it.startTime) }
+
+        for ((dateKey, dayEvents) in groupedEvents) {
+            items.add(
+                ScheduleItem.DateHeader(
+                    date = formatDateHeading(dateKey),
+                    count = dayEvents.size
+                )
+            )
+
+            dayEvents.forEach { event ->
+                items.add(ScheduleItem.EventItem(event))
+            }
+        }
+
         notifyDataSetChanged()
+    }
+
+    private fun getDateKey(dateTime: String): String {
+        return dateTime.substringBefore(" ").ifBlank {
+            "Unknown date"
+        }
+    }
+
+    private fun formatDateHeading(date: String): String {
+        val parsedDate = parseEventDate(date)
+
+        return if (parsedDate != null) {
+            SimpleDateFormat(
+                "EEEE, d MMMM yyyy",
+                Locale.UK
+            ).format(parsedDate.time)
+        } else {
+            "Date unavailable"
+        }
     }
 
     private fun parseEventDate(dateTime: String): Calendar? {
@@ -121,7 +228,13 @@ class ScheduleAdapter : RecyclerView.Adapter<ScheduleAdapter.ScheduleViewHolder>
 
         for (format in formats) {
             try {
-                val date = SimpleDateFormat(format, Locale.UK).parse(dateTime)
+                val date = SimpleDateFormat(
+                    format,
+                    Locale.UK
+                ).apply {
+                    isLenient = false
+                }.parse(dateTime)
+
                 if (date != null) {
                     return Calendar.getInstance().apply {
                         time = date
