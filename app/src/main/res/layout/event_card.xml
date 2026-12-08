@@ -37,17 +37,6 @@
             app:layout_constraintStart_toStartOf="@id/eventImage"
             app:layout_constraintTop_toTopOf="@id/eventImage" />
 
-        <ImageButton
-            android:id="@+id/bookmarkButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Save event"
-            android:src="@drawable/bookmark"
-            app:layout_constraintEnd_toEndOf="@id/eventImage"
-            app:layout_constraintTop_toTopOf="@id/eventImage"
-            app:tint="@color/on_surface" />
-
         <TextView
             android:id="@+id/eventDate"
             android:layout_width="0dp"

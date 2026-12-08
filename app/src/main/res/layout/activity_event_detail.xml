@@ -122,6 +122,27 @@
                             android:visibility="gone">
 
                             <TextView
+                                android:id="@+id/weatherAttribution"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_s"
+                                android:text="Weather data by Open-Meteo.com"
+                                android:textAppearance="?attr/textAppearanceBodySmall"
+                                android:textColor="@color/primary"
+                                android:clickable="true"
+                                android:focusable="true" />
+
+                            <TextView
+                                android:id="@+id/weatherLicence"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="CC BY 4.0 Licence"
+                                android:textAppearance="?attr/textAppearanceBodySmall"
+                                android:textColor="@color/primary"
+                                android:clickable="true"
+                                android:focusable="true" />
+
+                            <TextView
                                 android:id="@+id/weatherDescription"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -240,18 +261,9 @@
         <Button
             android:id="@+id/scheduleButton"
             style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:layout_marginEnd="@dimen/space_s"
-            android:layout_weight="1"
             android:text="I've booked tickets" />
-
-        <Button
-            android:id="@+id/buyButton"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_weight="1"
-            android:text="Buy tickets" />
 
     </LinearLayout>
 

@@ -63,6 +63,25 @@ class EventDetailActivity : AppCompatActivity() {
         // Display event-day weather.
         loadEventWeather(latitude, longitude, eventDate)
 
+        // Open-Meteo attribution and licence links.
+        findViewById<TextView>(R.id.weatherAttribution).setOnClickListener {
+            startActivity(
+                Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("https://open-meteo.com/")
+                )
+            )
+        }
+
+        findViewById<TextView>(R.id.weatherLicence).setOnClickListener {
+            startActivity(
+                Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("https://creativecommons.org/licenses/by/4.0/")
+                )
+            )
+        }
+
         // Handle booking confirmation.
         val scheduleButton = findViewById<Button>(R.id.scheduleButton)
 

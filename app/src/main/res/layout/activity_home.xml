@@ -122,7 +122,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/space_m"
-        android:text="Happening this weekend"
+        android:text="Discover"
         android:textAppearance="?attr/textAppearanceHeadlineSmall"
         android:textColor="@color/on_surface"
         app:layout_constraintEnd_toEndOf="parent"
