@@ -157,17 +157,9 @@ class MainActivity : AppCompatActivity() {
         )
 
         eventAdapter = EventAdapter()
-        val preferences = getSharedPreferences(
-            "user_profile",
-            MODE_PRIVATE
-        )
 
-        val preferredCategories = preferences.getStringSet(
-            "user_interests",
-            emptySet()
-        )?.toSet() ?: emptySet()
+        loadPreferredCategories()
 
-        eventAdapter.setPreferredCategories(preferredCategories)
         eventList.adapter = eventAdapter
 
         eventAdapter.onEventClick = { event ->
@@ -307,9 +299,13 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
 
-        findViewById<BottomNavigationView>(
-            R.id.bottomNav
-        ).selectedItemId = R.id.nav_home
+        if (::eventAdapter.isInitialized) {
+            loadPreferredCategories()
+
+            findViewById<BottomNavigationView>(
+                R.id.bottomNav
+            ).selectedItemId = R.id.nav_home
+        }
     }
 
     private fun loadEvents(query: String) {
@@ -336,6 +332,20 @@ class MainActivity : AppCompatActivity() {
                 ).show()
             }
         )
+    }
+
+    private fun loadPreferredCategories() {
+        val preferences = AccountStorage.getPreferences(
+            this,
+            "user_profile"
+        )
+
+        val preferredCategories = preferences.getStringSet(
+            "user_interests",
+            emptySet()
+        )?.toSet() ?: emptySet()
+
+        eventAdapter.setPreferredCategories(preferredCategories)
     }
 
     private fun getDeviceLocation() {
