@@ -20,8 +20,8 @@ import coil.load
 
 class EventDetailActivity : AppCompatActivity() {
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    override fun onCreate(InstanceState: Bundle?) {
+        super.onCreate(InstanceState)
         setContentView(R.layout.activity_event_detail)
 
         // Retrieve the selected event's information.
@@ -32,7 +32,7 @@ class EventDetailActivity : AppCompatActivity() {
         val eventDate = intent.getStringExtra("event_date") ?: ""
         val eventImageUrl = intent.getStringExtra("event_image_url")
         val eventTags = intent.getStringArrayListExtra("event_tags") ?: arrayListOf()
-        // Access locally saved events.
+        // Access locally  events.
         val sharedPreferences = AccountStorage.getPreferences(
             this,
             "saved_events"

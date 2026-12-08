@@ -1,4 +1,3 @@
-
 package com.example.swansevents
 
 import android.content.Context
@@ -7,59 +6,88 @@ import com.google.firebase.auth.FirebaseAuth
 
 object AccountStorage {
 
+    private const val MIGRATION_FILE = "account_storage_migration"
+    private const val MIGRATION_KEY = "legacy_data_migrated"
+
+    private val legacyFiles = listOf(
+        "saved_events",
+        "booked_events",
+        "user_profile"
+    )
+
     fun getPreferences(
         context: Context,
         storageName: String
     ): SharedPreferences {
 
+        val appContext = context.applicationContext
+
         val userId = FirebaseAuth.getInstance().currentUser?.uid
             ?: throw IllegalStateException("No signed-in user")
 
-        val userPreferences = context.getSharedPreferences(
+        migrateLegacyData(appContext, userId)
+
+        return appContext.getSharedPreferences(
             "${storageName}_$userId",
             Context.MODE_PRIVATE
         )
+    }
 
+    private fun migrateLegacyData(
+        context: Context,
+        userId: String
+    ) {
         val migrationPreferences = context.getSharedPreferences(
-            "account_storage_migrations_$userId",
+            MIGRATION_FILE,
             Context.MODE_PRIVATE
         )
 
-        val migrationKey = "migrated_$storageName"
+        if (migrationPreferences.getBoolean(MIGRATION_KEY, false)) {
+            return
+        }
 
-        if (!migrationPreferences.getBoolean(migrationKey, false)) {
+        for (fileName in legacyFiles) {
 
             val oldPreferences = context.getSharedPreferences(
-                storageName,
+                fileName,
                 Context.MODE_PRIVATE
             )
 
-            if (userPreferences.all.isEmpty() && oldPreferences.all.isNotEmpty()) {
+            val newPreferences = context.getSharedPreferences(
+                "${fileName}_$userId",
+                Context.MODE_PRIVATE
+            )
 
-                val editor = userPreferences.edit()
+            val editor = newPreferences.edit()
 
-                for ((key, value) in oldPreferences.all) {
-                    when (value) {
-                        is String -> editor.putString(key, value)
-                        is Boolean -> editor.putBoolean(key, value)
-                        is Int -> editor.putInt(key, value)
-                        is Long -> editor.putLong(key, value)
-                        is Float -> editor.putFloat(key, value)
-                        is Set<*> -> {
-                            val stringSet = value.filterIsInstance<String>().toSet()
-                            editor.putStringSet(key, stringSet)
-                        }
-                    }
+            for ((key, value) in oldPreferences.all) {
+
+                // Preserve any data already stored for this account.
+                if (newPreferences.contains(key)) {
+                    continue
                 }
 
-                editor.apply()
+                when (value) {
+                    is String -> editor.putString(key, value)
+                    is Boolean -> editor.putBoolean(key, value)
+                    is Int -> editor.putInt(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is Float -> editor.putFloat(key, value)
+                    is Set<*> -> {
+                        editor.putStringSet(
+                            key,
+                            value.filterIsInstance<String>().toSet()
+                        )
+                    }
+                }
             }
 
-            migrationPreferences.edit()
-                .putBoolean(migrationKey, true)
-                .apply()
+            // Complete each file's migration before marking it finished.
+            editor.commit()
         }
 
-        return userPreferences
+        migrationPreferences.edit()
+            .putBoolean(MIGRATION_KEY, true)
+            .commit()
     }
 }
