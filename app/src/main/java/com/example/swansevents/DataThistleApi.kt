@@ -1,3 +1,4 @@
+
 package com.example.swansevents
 
 import android.os.Handler
@@ -11,9 +12,10 @@ import java.util.concurrent.Executors
 object DataThistleApi {
 
     private const val BASE_URL = "https://api.datathistle.com/v1"
-    private val executor = Executors.newSingleThreadExecutor()
-    private val mainHandler = Handler(Looper.getMainLooper())
 
+    private val executor = Executors.newSingleThreadExecutor()
+    private val imageExecutor = Executors.newFixedThreadPool(4)
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     fun searchEvents(
         query: String,
@@ -39,6 +41,8 @@ object DataThistleApi {
 
                 val connection = url.openConnection() as HttpURLConnection
 
+                val response: String
+
                 try {
                     connection.requestMethod = "GET"
                     connection.connectTimeout = 15000
@@ -60,7 +64,7 @@ object DataThistleApi {
                             connection.errorStream
                         }
 
-                    val response = responseStream
+                    response = responseStream
                         ?.bufferedReader()
                         ?.use { it.readText() }
                         ?: ""
@@ -69,14 +73,28 @@ object DataThistleApi {
                         throw Exception("API error $statusCode: $response")
                     }
 
-                    val events = parseEvents(response)
-
-                    mainHandler.post {
-                        onSuccess(events)
-                    }
-
                 } finally {
                     connection.disconnect()
+                }
+
+                val events = parseEvents(response)
+
+                // Display events immediately, without waiting for images.
+                mainHandler.post {
+                    onSuccess(events)
+                }
+
+                // Retrieve images separately in the background.
+                imageExecutor.execute {
+                    val updatedEvents = events.map { event ->
+                        event.copy(
+                            imageUrl = fetchEventImage(event.eventId)
+                        )
+                    }
+
+                    mainHandler.post {
+                        onSuccess(updatedEvents)
+                    }
                 }
 
             } catch (e: Exception) {
@@ -87,8 +105,9 @@ object DataThistleApi {
         }
     }
 
-
     private fun fetchEventImage(eventId: String): String? {
+        if (eventId.isBlank()) return null
+
         val token = BuildConfig.DATATHISTLE_TOKEN
 
         val url = URL("$BASE_URL/event/$eventId?fields=images")
@@ -125,6 +144,7 @@ object DataThistleApi {
             connection.disconnect()
         }
     }
+
     private fun parseEvents(response: String): List<Event> {
         val trimmed = response.trim()
 
@@ -160,15 +180,12 @@ object DataThistleApi {
                         town = item.optString("town", ""),
                         startTime = item.optString("start_ts", ""),
                         endTime = item.optString("end_ts", ""),
-                        latitude = if (item.has("lat") &&
-                            !item.isNull("lat")
+                        latitude = if (
+                            item.has("lat") && !item.isNull("lat")
                         ) item.optDouble("lat") else null,
-                        longitude = if (item.has("lon") &&
-                            !item.isNull("lon")
-                        ) item.optDouble("lon") else null,
-                        imageUrl = fetchEventImage(
-                            item.optString("event_id", item.optString("uuid"))
-                        )
+                        longitude = if (
+                            item.has("lon") && !item.isNull("lon")
+                        ) item.optDouble("lon") else null
                     )
                 )
             }
