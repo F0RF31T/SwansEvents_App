@@ -32,6 +32,8 @@ class EventDetailActivity : AppCompatActivity() {
             ?: "Venue unavailable"
         val eventTown = intent.getStringExtra("event_town") ?: ""
         val eventDate = intent.getStringExtra("event_date") ?: ""
+        val eventCategory = intent.getStringExtra("event_category") ?: ""
+        val eventDescription = intent.getStringExtra("event_description") ?: ""
         val eventImageUrl = intent.getStringExtra("event_image_url")
         val eventTags = intent.getStringArrayListExtra("event_tags")
             ?: arrayListOf()
@@ -247,8 +249,15 @@ class EventDetailActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.detailEventDate).text =
             formatDate(eventDate)
 
-        findViewById<Chip>(R.id.detailEventCategory).text =
-            eventTags.take(2).joinToString(" · ").ifBlank { "Event" }
+        findViewById<com.google.android.material.chip.Chip>(R.id.detailEventCategory).text =
+            eventCategory.ifBlank {
+                eventTags.take(2).joinToString(" · ").ifBlank { "Event" }
+            }
+
+        findViewById<TextView>(R.id.detailEventDescription).text =
+            eventDescription.ifBlank {
+                "More information about this event hasn't been provided by the organiser."
+            }
 
         // Share event details.
         findViewById<ImageButton>(R.id.shareButton).setOnClickListener {

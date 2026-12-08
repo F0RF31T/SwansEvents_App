@@ -11,4 +11,6 @@ data class Event(
     val latitude: Double?,
     val longitude: Double?,
     val imageUrl: String? = null,
+    val category: String = "",
+    val description: String = ""
 )

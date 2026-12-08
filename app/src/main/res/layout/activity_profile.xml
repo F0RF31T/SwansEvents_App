@@ -19,137 +19,238 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/profileCard"
+    <ScrollView
+        android:id="@+id/profileScrollView"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_margin="@dimen/space_m"
-        app:cardBackgroundColor="@color/surface"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="2dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/space_m"
         app:layout_constraintTop_toBottomOf="@id/profileHeading"
+        app:layout_constraintBottom_toTopOf="@id/profileNav"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <LinearLayout
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/profileCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="@dimen/space_l">
+            android:layout_margin="@dimen/space_m"
+            app:cardBackgroundColor="@color/surface"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Welcome to SwansEvents"
-                android:textAppearance="?attr/textAppearanceTitleLarge"
-                android:textColor="@color/on_surface" />
-
-            <TextView
-                android:id="@+id/profileEmail"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Signed in as"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="@color/on_surface_variant"
-                android:layout_marginTop="8dp" />
+                android:orientation="vertical"
+                android:padding="@dimen/space_l">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_s"
-                android:text="Manage your event experience in one place."
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="@color/on_surface_variant" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_l"
-                android:text="Your interests"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="@color/on_surface" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_s"
-                android:text="Choose the types of events you enjoy."
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="@color/on_surface_variant" />
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/interestChipGroup"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_s"
-                app:singleSelection="false"
-                app:selectionRequired="false">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/interestMusic"
-                    style="@style/Widget.Material3.Chip.Filter"
+                <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checkable="true"
-                    android:text="Music" />
+                    android:text="Welcome to SwansEvents"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                    android:textColor="@color/on_surface" />
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/interestSports"
-                    style="@style/Widget.Material3.Chip.Filter"
+                <TextView
+                    android:id="@+id/profileEmail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Signed in as"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="@color/on_surface_variant" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:text="Manage your event experience in one place."
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="@color/on_surface_variant" />
+
+                <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checkable="true"
-                    android:text="Sports" />
+                    android:layout_marginTop="@dimen/space_l"
+                    android:text="Your interests"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textColor="@color/on_surface" />
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/interestTheatre"
-                    style="@style/Widget.Material3.Chip.Filter"
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:text="Choose the types of events you enjoy. Select as many as you like to personalise your recommendations."
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="@color/on_surface_variant" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/interestChipGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    app:chipSpacingHorizontal="8dp"
+                    app:chipSpacingVertical="4dp"
+                    app:singleSelection="false"
+                    app:selectionRequired="false">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/interestFilm"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="Film" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/interestMusic"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="Music" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/interestDaysOut"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="Days Out" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/interestTheatre"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="Theatre" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/interestKids"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="Kids" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/interestComedy"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="Comedy" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/interestLgbt"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="LGBT" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/interestClubs"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="Clubs" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/interestVisualArt"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="Visual Art" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/interestDance"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="Dance" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/interestBooks"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="Books" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/interestSport"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="Sport" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/interestFoodDrink"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="Food &amp; Drink" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/interestTalks"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="Talks &amp; Lectures" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/interestWorkshops"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="Workshops" />
+
+                </com.google.android.material.chip.ChipGroup>
+
+                <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checkable="true"
-                    android:text="Arts &amp; Theatre" />
+                    android:layout_marginTop="@dimen/space_l"
+                    android:text="Account settings"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textColor="@color/on_surface" />
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/interestFamily"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/changePasswordButton"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:checkable="true"
-                    android:text="Family" />
+                    android:layout_marginTop="@dimen/space_s"
+                    android:text="Change password" />
 
-            </com.google.android.material.chip.ChipGroup>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/deleteAccountButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:text="Delete account"
+                    android:textColor="@android:color/holo_red_dark" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_l"
-                android:text="Account settings"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="@color/on_surface" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/logoutButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="Log out" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/changePasswordButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_s"
-                android:text="Change password" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/deleteAccountButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_s"
-                android:text="Delete account"
-                android:textColor="@android:color/holo_red_dark" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/logoutButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Log out"
-                android:layout_marginTop="24dp" />
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </ScrollView>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/profileNav"

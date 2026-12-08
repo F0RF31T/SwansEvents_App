@@ -40,6 +40,7 @@ import java.util.concurrent.Executors
 class MainActivity : AppCompatActivity() {
 
     private var selectedLocation = "Swansea"
+
     private lateinit var eventAdapter: EventAdapter
     private lateinit var fusedLocationClient: FusedLocationProviderClient
 
@@ -57,7 +58,7 @@ class MainActivity : AppCompatActivity() {
             } else {
                 Toast.makeText(
                     this,
-                    "Location permission denied. Showing Swansea events.",
+                    "Location permission denied. Showing $selectedLocation events.",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -78,7 +79,24 @@ class MainActivity : AppCompatActivity() {
         fusedLocationClient =
             LocationServices.getFusedLocationProviderClient(this)
 
+        // Restore the previously selected location.
+        val locationPreferences = AccountStorage.getPreferences(
+            this,
+            "user_profile"
+        )
+
+        selectedLocation = locationPreferences.getString(
+            "selected_location",
+            "Swansea"
+        ) ?: "Swansea"
+
+        val manuallySelected = locationPreferences.getBoolean(
+            "manual_location_selected",
+            false
+        )
+
         val locationText = findViewById<TextView>(R.id.locationText)
+        locationText.text = "$selectedLocation, UK"
 
         // Allow users to choose a location manually.
         locationText.setOnClickListener {
@@ -99,8 +117,17 @@ class MainActivity : AppCompatActivity() {
                         locationInput.text.toString().trim()
 
                     if (newLocation.isNotBlank()) {
+
                         selectedLocation = newLocation
+
+                        // Remember the manually selected location.
+                        locationPreferences.edit()
+                            .putString("selected_location", selectedLocation)
+                            .putBoolean("manual_location_selected", true)
+                            .apply()
+
                         locationText.text = "$selectedLocation, UK"
+
                         loadEvents("events in $selectedLocation")
                     }
                 }
@@ -194,6 +221,8 @@ class MainActivity : AppCompatActivity() {
                     putExtra("event_town", event.town)
                     putExtra("event_date", event.startTime)
                     putExtra("event_image_url", event.imageUrl)
+                    putExtra("event_category", event.category)
+                    putExtra("event_description", event.description)
 
                     putExtra(
                         "event_latitude",
@@ -218,8 +247,7 @@ class MainActivity : AppCompatActivity() {
         val categoryChipGroup =
             findViewById<ChipGroup>(R.id.categoryChipGroup)
 
-        categoryChipGroup.setOnCheckedStateChangeListener {
-                group, checkedIds ->
+        categoryChipGroup.setOnCheckedStateChangeListener { group, checkedIds ->
 
             if (checkedIds.isNotEmpty()) {
 
@@ -232,15 +260,14 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Load default events.
+        // Load events using the restored location.
         loadEvents("events in $selectedLocation")
 
         // Configure search bar.
         val searchLayout =
             findViewById<TextInputLayout>(R.id.searchLayout)
 
-        searchLayout.editText?.setOnEditorActionListener {
-                _, actionId, _ ->
+        searchLayout.editText?.setOnEditorActionListener { _, actionId, _ ->
 
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
 
@@ -311,16 +338,20 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Request location permission or use the current location.
-        if (hasLocationPermission()) {
-            getDeviceLocation()
-        } else {
-            locationPermissionLauncher.launch(
-                arrayOf(
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                    Manifest.permission.ACCESS_FINE_LOCATION
+        // Only detect device location if the user has not
+        // previously chosen a location manually.
+        if (!manuallySelected) {
+
+            if (hasLocationPermission()) {
+                getDeviceLocation()
+            } else {
+                locationPermissionLauncher.launch(
+                    arrayOf(
+                        Manifest.permission.ACCESS_COARSE_LOCATION,
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                    )
                 )
-            )
+            }
         }
     }
 
@@ -414,7 +445,6 @@ class MainActivity : AppCompatActivity() {
 
                 if (location != null) {
                     resolveDeviceLocation(location)
-
                 } else {
                     getLastKnownLocation()
                 }
@@ -517,6 +547,14 @@ class MainActivity : AppCompatActivity() {
                     if (!city.isNullOrBlank()) {
 
                         selectedLocation = city
+
+                        // Persist the automatically detected location too.
+                        AccountStorage.getPreferences(
+                            this,
+                            "user_profile"
+                        ).edit()
+                            .putString("selected_location", selectedLocation)
+                            .apply()
 
                         findViewById<TextView>(
                             R.id.locationText

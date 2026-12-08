@@ -79,16 +79,21 @@ object DataThistleApi {
 
                 val events = parseEvents(response)
 
-                // Display events immediately, without waiting for images.
+                // Display events immediately, without waiting for details.
                 mainHandler.post {
                     onSuccess(events)
                 }
 
-                // Retrieve images separately in the background.
+                // Retrieve images and descriptions in the background.
                 imageExecutor.execute {
                     val updatedEvents = events.map { event ->
+                        val details = fetchEventDetails(event.eventId)
+
                         event.copy(
-                            imageUrl = fetchEventImage(event.eventId)
+                            imageUrl = details.first ?: event.imageUrl,
+                            description = details.second.ifBlank {
+                                event.description
+                            }
                         )
                     }
 
@@ -105,12 +110,22 @@ object DataThistleApi {
         }
     }
 
-    private fun fetchEventImage(eventId: String): String? {
-        if (eventId.isBlank()) return null
+    /**
+     * Retrieves an event's image and description using its individual
+     * Data Thistle event endpoint.
+     */
+    private fun fetchEventDetails(eventId: String): Pair<String?, String> {
+
+        if (eventId.isBlank()) {
+            return Pair(null, "")
+        }
 
         val token = BuildConfig.DATATHISTLE_TOKEN
 
-        val url = URL("$BASE_URL/event/$eventId?fields=images")
+        val url = URL(
+            "$BASE_URL/event/$eventId?fields=images,description"
+        )
+
         val connection = url.openConnection() as HttpURLConnection
 
         return try {
@@ -125,27 +140,45 @@ object DataThistleApi {
                 "Accept", "application/json"
             )
 
-            if (connection.responseCode !in 200..299) {
-                return null
+            val statusCode = connection.responseCode
+
+            if (statusCode !in 200..299) {
+                return Pair(null, "")
             }
 
             val response = connection.inputStream
                 .bufferedReader()
                 .use { it.readText() }
 
-            val images = JSONObject(response).optJSONArray("images")
+            val root = JSONObject(response)
 
-            images?.optJSONObject(0)?.optString("url")
+            // Handle either a direct event object or a wrapped response.
+            val event = root.optJSONObject("event") ?: root
+
+            // Extract the first available event image.
+            val images = event.optJSONArray("images")
+
+            val imageUrl = images
+                ?.optJSONObject(0)
+                ?.optString("url")
                 ?.takeIf { it.isNotBlank() }
 
+            // Extract the organiser-provided description.
+            val description = event
+                .optString("description", "")
+                .trim()
+
+            Pair(imageUrl, description)
+
         } catch (e: Exception) {
-            null
+            Pair(null, "")
         } finally {
             connection.disconnect()
         }
     }
 
     private fun parseEvents(response: String): List<Event> {
+
         val trimmed = response.trim()
 
         val eventsArray = if (trimmed.startsWith("[")) {
@@ -157,6 +190,7 @@ object DataThistleApi {
 
         return buildList {
             for (i in 0 until eventsArray.length()) {
+
                 val item = eventsArray.optJSONObject(i) ?: continue
 
                 val tagsArray = item.optJSONArray("tags")
@@ -171,7 +205,15 @@ object DataThistleApi {
                             "event_id",
                             item.optString("uuid")
                         ),
-                        name = item.optString("name", "Untitled event"),
+                        name = item.optString(
+                            "name",
+                            "Untitled event"
+                        ),
+                        category = item.optString("category", ""),
+                        description = item.optString(
+                            "description",
+                            ""
+                        ).trim(),
                         tags = tags,
                         venue = item.optString(
                             "place_name",

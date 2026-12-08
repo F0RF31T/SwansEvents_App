@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id = "@+id/main"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
     tools:context=".MainActivity">
 
+    <!-- Location -->
     <TextView
         android:id="@+id/locationText"
         android:layout_width="0dp"
@@ -25,6 +26,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Filter button -->
     <ImageButton
         android:id="@+id/filterButton"
         android:layout_width="48dp"
@@ -37,6 +39,7 @@
         app:layout_constraintTop_toTopOf="parent"
         app:tint="@color/on_surface" />
 
+    <!-- Search bar -->
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/searchLayout"
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -58,12 +61,18 @@
             android:layout_height="wrap_content"
             android:inputType="text"
             android:imeOptions="actionSearch" />
+
     </com.google.android.material.textfield.TextInputLayout>
 
+    <!-- Scrollable Data Thistle categories -->
     <HorizontalScrollView
         android:id="@+id/chipScroll"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:fillViewport="false"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
         android:scrollbars="none"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -73,50 +82,145 @@
             android:id="@+id/categoryChipGroup"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="@dimen/space_m"
-            app:selectionRequired="true"
+            app:chipSpacingHorizontal="8dp"
             app:singleLine="true"
-            app:singleSelection="true">
+            app:singleSelection="true"
+            app:selectionRequired="true">
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/categoryAll"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:checkable="true"
                 android:checked="true"
                 android:text="All" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/categoryFilm"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="Film" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/categoryMusic"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:checkable="true"
                 android:text="Music" />
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/categorySports"
+                android:id="@+id/categoryDaysOut"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Sports" />
+                android:checkable="true"
+                android:text="Days Out" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/categoryTheatre"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Arts &amp; Theatre" />
+                android:checkable="true"
+                android:text="Theatre" />
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/categoryFamily"
+                android:id="@+id/categoryKids"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Family" />
+                android:checkable="true"
+                android:text="Kids" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/categoryComedy"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="Comedy" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/categoryLgbt"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="LGBT" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/categoryClubs"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="Clubs" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/categoryVisualArt"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="Visual Art" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/categoryDance"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="Dance" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/categoryBooks"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="Books" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/categorySport"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="Sport" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/categoryFoodDrink"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="Food &amp; Drink" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/categoryTalks"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="Talks &amp; Lectures" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/categoryWorkshops"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="Workshops" />
+
         </com.google.android.material.chip.ChipGroup>
+
     </HorizontalScrollView>
 
-
+    <!-- Section heading -->
     <TextView
         android:id="@+id/sectionTitle"
         android:layout_width="0dp"
@@ -129,6 +233,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/chipScroll" />
 
+    <!-- Events list -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/eventList"
         android:layout_width="0dp"
@@ -142,6 +247,7 @@
         tools:itemCount="3"
         tools:listitem="@layout/event_card" />
 
+    <!-- Bottom navigation -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav"
         android:layout_width="0dp"
@@ -151,4 +257,5 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:menu="@menu/bottom_nav_menu" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

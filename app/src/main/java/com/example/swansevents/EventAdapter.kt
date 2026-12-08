@@ -1,24 +1,26 @@
-
 package com.example.swansevents
 
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
+import coil.load
 import java.text.SimpleDateFormat
 import java.util.Locale
-import coil.load
-import android.widget.ImageView
 
 class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
 
     private val allEvents = mutableListOf<Event>()
     private val events = mutableListOf<Event>()
+
     private var selectedCategory = "All"
     private var selectedDate: String? = null
     private var preferredCategories = emptySet<String>()
+
     var onEventClick: ((Event) -> Unit)? = null
+
     class EventViewHolder(itemView: View) :
         RecyclerView.ViewHolder(itemView) {
 
@@ -42,6 +44,7 @@ class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
         parent: ViewGroup,
         viewType: Int
     ): EventViewHolder {
+
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.event_card, parent, false)
 
@@ -52,6 +55,7 @@ class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
         holder: EventViewHolder,
         position: Int
     ) {
+
         val event = events[position]
 
         holder.eventTitle.text = event.name
@@ -74,8 +78,8 @@ class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
             }
         }
 
-        // Hide price until we retrieve ticket information.
         holder.priceBadge.visibility = View.GONE
+
         holder.itemView.setOnClickListener {
             onEventClick?.invoke(event)
         }
@@ -105,25 +109,43 @@ class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
     }
 
     private fun filterEvents() {
+
         events.clear()
 
         val filteredEvents = allEvents.filter { event ->
 
-            val matchesCategory = selectedCategory == "All" ||
-                    event.tags.any { tag ->
-                        tag.contains(selectedCategory, ignoreCase = true)
-                    }
+            val matchesCategory =
+                selectedCategory == "All" ||
+                        event.category.equals(
+                            selectedCategory,
+                            ignoreCase = true
+                        ) ||
+                        event.tags.any { tag ->
+                            tag.contains(
+                                selectedCategory,
+                                ignoreCase = true
+                            )
+                        }
 
-            val matchesDate = selectedDate == null ||
-                    event.startTime.substringBefore(" ") == selectedDate
+            val matchesDate =
+                selectedDate == null ||
+                        event.startTime.substringBefore(" ") == selectedDate
 
             matchesCategory && matchesDate
         }
 
         val prioritisedEvents = filteredEvents.sortedByDescending { event ->
+
             preferredCategories.count { preference ->
-                event.tags.any { tag ->
-                    tag.contains(preference, ignoreCase = true)
+
+                event.category.contains(
+                    preference,
+                    ignoreCase = true
+                ) || event.tags.any { tag ->
+                    tag.contains(
+                        preference,
+                        ignoreCase = true
+                    )
                 }
             }
         }
@@ -134,7 +156,9 @@ class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
     }
 
     private fun formatDate(dateTime: String): String {
+
         return try {
+
             val datePart = dateTime.substringBefore(" ")
             val timePart = dateTime.substringAfter(" ").take(5)
 
@@ -149,6 +173,7 @@ class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
             ).format(parsedDate!!)
 
             "$formattedDate • $timePart"
+
         } catch (e: Exception) {
             dateTime
         }
