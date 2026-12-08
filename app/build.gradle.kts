@@ -16,9 +16,7 @@ plugins {
 
 android {
     namespace = "com.example.swansevents"
-    compileSdk {
-        version = release(37)
-    }
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.example.swansevents"
