@@ -88,6 +88,43 @@ object DataThistleApi {
     }
 
 
+    private fun fetchEventImage(eventId: String): String? {
+        val token = BuildConfig.DATATHISTLE_TOKEN
+
+        val url = URL("$BASE_URL/event/$eventId?fields=images")
+        val connection = url.openConnection() as HttpURLConnection
+
+        return try {
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 15000
+            connection.readTimeout = 15000
+
+            connection.setRequestProperty(
+                "Authorization", "Bearer $token"
+            )
+            connection.setRequestProperty(
+                "Accept", "application/json"
+            )
+
+            if (connection.responseCode !in 200..299) {
+                return null
+            }
+
+            val response = connection.inputStream
+                .bufferedReader()
+                .use { it.readText() }
+
+            val images = JSONObject(response).optJSONArray("images")
+
+            images?.optJSONObject(0)?.optString("url")
+                ?.takeIf { it.isNotBlank() }
+
+        } catch (e: Exception) {
+            null
+        } finally {
+            connection.disconnect()
+        }
+    }
     private fun parseEvents(response: String): List<Event> {
         val trimmed = response.trim()
 
@@ -128,7 +165,10 @@ object DataThistleApi {
                         ) item.optDouble("lat") else null,
                         longitude = if (item.has("lon") &&
                             !item.isNull("lon")
-                        ) item.optDouble("lon") else null
+                        ) item.optDouble("lon") else null,
+                        imageUrl = fetchEventImage(
+                            item.optString("event_id", item.optString("uuid"))
+                        )
                     )
                 )
             }

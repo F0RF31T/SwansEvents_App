@@ -15,6 +15,8 @@ import java.util.Locale
 import android.widget.Toast
 import kotlin.collections.arrayListOf
 import androidx.appcompat.app.AlertDialog
+import android.widget.ImageView
+import coil.load
 
 class EventDetailActivity : AppCompatActivity() {
 
@@ -28,6 +30,7 @@ class EventDetailActivity : AppCompatActivity() {
         val eventVenue = intent.getStringExtra("event_venue") ?: "Venue unavailable"
         val eventTown = intent.getStringExtra("event_town") ?: ""
         val eventDate = intent.getStringExtra("event_date") ?: ""
+        val eventImageUrl = intent.getStringExtra("event_image_url")
         val eventTags = intent.getStringArrayListExtra("event_tags") ?: arrayListOf()
         // Access locally saved events.
         val sharedPreferences = getSharedPreferences(
@@ -104,6 +107,8 @@ class EventDetailActivity : AppCompatActivity() {
                         put("town", eventTown)
                         put("startTime", eventDate)
                         put("endTime", "")
+                        put("imageUrl", eventImageUrl ?: "")
+
                         put(
                             "latitude",
                             intent.getDoubleExtra("event_latitude", 0.0)
@@ -181,7 +186,7 @@ class EventDetailActivity : AppCompatActivity() {
                     put("town", eventTown)
                     put("startTime", eventDate)
                     put("endTime", "")
-
+                    put("imageUrl", eventImageUrl ?: "")
                     put("latitude", intent.getDoubleExtra("event_latitude", 0.0))
                     put("longitude", intent.getDoubleExtra("event_longitude", 0.0))
 
@@ -209,6 +214,10 @@ class EventDetailActivity : AppCompatActivity() {
 
 
         // Display the event information.
+        findViewById<ImageView>(R.id.detailEventImage).load(eventImageUrl) {
+            crossfade(true)
+        }
+
         findViewById<TextView>(R.id.detailEventTitle).text = eventName
 
         findViewById<TextView>(R.id.detailEventVenue).text =

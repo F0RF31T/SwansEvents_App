@@ -171,6 +171,7 @@ class MainActivity : AppCompatActivity() {
                 putExtra("event_venue", event.venue)
                 putExtra("event_town", event.town)
                 putExtra("event_date", event.startTime)
+                putExtra("event_image_url", event.imageUrl)
                 putExtra("event_latitude", event.latitude ?: 0.0)
                 putExtra("event_longitude", event.longitude ?: 0.0)
                 putStringArrayListExtra(

@@ -39,6 +39,7 @@ class SavedEventsActivity : AppCompatActivity() {
                 putExtra("event_venue", event.venue)
                 putExtra("event_town", event.town)
                 putExtra("event_date", event.startTime)
+                putExtra("event_image_url", event.imageUrl)
                 putExtra("event_latitude", event.latitude ?: 0.0)
                 putExtra("event_longitude", event.longitude ?: 0.0)
                 putStringArrayListExtra(
@@ -121,7 +122,8 @@ class SavedEventsActivity : AppCompatActivity() {
                     startTime = json.optString("startTime"),
                     endTime = json.optString("endTime"),
                     latitude = json.optDouble("latitude").takeIf { it != 0.0 },
-                    longitude = json.optDouble("longitude").takeIf { it != 0.0 }
+                    longitude = json.optDouble("longitude").takeIf { it != 0.0 },
+                    imageUrl = json.optString("imageUrl").takeIf { it.isNotBlank() }
                 )
 
             } catch (e: Exception) {

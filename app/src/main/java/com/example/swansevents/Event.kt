@@ -9,5 +9,6 @@ data class Event(
     val startTime: String,
     val endTime: String,
     val latitude: Double?,
-    val longitude: Double?
+    val longitude: Double?,
+    val imageUrl: String? = null,
 )

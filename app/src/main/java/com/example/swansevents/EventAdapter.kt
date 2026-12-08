@@ -8,6 +8,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import java.text.SimpleDateFormat
 import java.util.Locale
+import coil.load
+import android.widget.ImageView
 
 class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
 
@@ -28,6 +30,9 @@ class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
 
         val eventDate: TextView =
             itemView.findViewById(R.id.eventDate)
+
+        val eventImage: ImageView =
+            itemView.findViewById(R.id.eventImage)
 
         val priceBadge: View =
             itemView.findViewById(R.id.priceBadge)
@@ -58,6 +63,10 @@ class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
         }
 
         holder.eventDate.text = formatDate(event.startTime)
+
+        holder.eventImage.load(event.imageUrl) {
+            crossfade(true)
+        }
 
         // Hide price until we retrieve ticket information.
         holder.priceBadge.visibility = View.GONE
