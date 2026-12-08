@@ -64,8 +64,14 @@ class EventAdapter : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
 
         holder.eventDate.text = formatDate(event.startTime)
 
-        holder.eventImage.load(event.imageUrl) {
-            crossfade(true)
+        if (event.imageUrl.isNullOrBlank()) {
+            holder.eventImage.setImageDrawable(null)
+            holder.eventImage.visibility = View.GONE
+        } else {
+            holder.eventImage.visibility = View.VISIBLE
+            holder.eventImage.load(event.imageUrl) {
+                crossfade(true)
+            }
         }
 
         // Hide price until we retrieve ticket information.

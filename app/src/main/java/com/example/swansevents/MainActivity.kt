@@ -1,7 +1,14 @@
+
 package com.example.swansevents
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.DatePickerDialog
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.location.Geocoder
+import android.location.Location
 import android.os.Bundle
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -9,31 +16,26 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.gms.tasks.CancellationTokenSource
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputLayout
-import android.app.DatePickerDialog
+import com.google.firebase.auth.FirebaseAuth
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import android.Manifest
-import com.google.android.gms.tasks.CancellationTokenSource
-import android.content.pm.PackageManager
-import android.location.Geocoder
-import android.os.Build
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
-import com.google.android.gms.location.FusedLocationProviderClient
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
 import java.util.concurrent.Executors
-import com.google.firebase.auth.FirebaseAuth
 
 class MainActivity : AppCompatActivity() {
 
@@ -45,17 +47,25 @@ class MainActivity : AppCompatActivity() {
         registerForActivityResult(
             ActivityResultContracts.RequestMultiplePermissions()
         ) { permissions ->
+
             val granted =
                 permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true ||
                         permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
 
             if (granted) {
                 getDeviceLocation()
+            } else {
+                Toast.makeText(
+                    this,
+                    "Location permission denied. Showing Swansea events.",
+                    Toast.LENGTH_LONG
+                ).show()
             }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         if (FirebaseAuth.getInstance().currentUser == null) {
             startActivity(Intent(this, LoginActivity::class.java))
             finish()
@@ -64,11 +74,15 @@ class MainActivity : AppCompatActivity() {
 
         enableEdgeToEdge()
         setContentView(R.layout.activity_home)
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+
+        fusedLocationClient =
+            LocationServices.getFusedLocationProviderClient(this)
 
         val locationText = findViewById<TextView>(R.id.locationText)
 
+        // Allow users to choose a location manually.
         locationText.setOnClickListener {
+
             val locationInput = EditText(this).apply {
                 setText(selectedLocation)
                 hint = "Enter a city or location"
@@ -80,7 +94,9 @@ class MainActivity : AppCompatActivity() {
                 .setView(locationInput)
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Use location") { _, _ ->
-                    val newLocation = locationInput.text.toString().trim()
+
+                    val newLocation =
+                        locationInput.text.toString().trim()
 
                     if (newLocation.isNotBlank()) {
                         selectedLocation = newLocation
@@ -91,11 +107,12 @@ class MainActivity : AppCompatActivity() {
                 .show()
         }
 
-        val filterButton = findViewById<android.widget.ImageButton>(
-            R.id.filterButton
-        )
+        // Configure date filters.
+        val filterButton =
+            findViewById<android.widget.ImageButton>(R.id.filterButton)
 
         filterButton.setOnClickListener {
+
             val options = arrayOf(
                 "Choose a date",
                 "Clear date filter"
@@ -104,21 +121,26 @@ class MainActivity : AppCompatActivity() {
             AlertDialog.Builder(this)
                 .setTitle("Filter events")
                 .setItems(options) { _, which ->
+
                     when (which) {
+
                         0 -> {
                             val calendar = Calendar.getInstance()
 
                             DatePickerDialog(
                                 this,
                                 { _, year, month, dayOfMonth ->
-                                    val selectedCalendar = Calendar.getInstance().apply {
-                                        set(year, month, dayOfMonth)
-                                    }
 
-                                    val formattedDate = SimpleDateFormat(
-                                        "yyyy-MM-dd",
-                                        Locale.UK
-                                    ).format(selectedCalendar.time)
+                                    val selectedCalendar =
+                                        Calendar.getInstance().apply {
+                                            set(year, month, dayOfMonth)
+                                        }
+
+                                    val formattedDate =
+                                        SimpleDateFormat(
+                                            "yyyy-MM-dd",
+                                            Locale.UK
+                                        ).format(selectedCalendar.time)
 
                                     eventAdapter.filterByDate(formattedDate)
                                 },
@@ -134,13 +156,13 @@ class MainActivity : AppCompatActivity() {
                 .show()
         }
 
+        // Handle system window insets.
         ViewCompat.setOnApplyWindowInsetsListener(
             findViewById(R.id.main)
         ) { view, insets ->
 
-            val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars()
-            )
+            val systemBars =
+                insets.getInsets(WindowInsetsCompat.Type.systemBars())
 
             view.setPadding(
                 systemBars.left,
@@ -152,45 +174,57 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        val eventList = findViewById<RecyclerView>(
-            R.id.eventList
-        )
+        // Set up event list.
+        val eventList = findViewById<RecyclerView>(R.id.eventList)
 
         eventAdapter = EventAdapter()
+        eventList.adapter = eventAdapter
 
         loadPreferredCategories()
 
-        eventList.adapter = eventAdapter
-
+        // Open event details when an event is selected.
         eventAdapter.onEventClick = { event ->
-            val intent = Intent(this, EventDetailActivity::class.java).apply {
-                putExtra("event_id", event.eventId)
-                putExtra("event_name", event.name)
-                putExtra("event_venue", event.venue)
-                putExtra("event_town", event.town)
-                putExtra("event_date", event.startTime)
-                putExtra("event_image_url", event.imageUrl)
-                putExtra("event_latitude", event.latitude ?: 0.0)
-                putExtra("event_longitude", event.longitude ?: 0.0)
-                putStringArrayListExtra(
-                    "event_tags",
-                    ArrayList(event.tags)
-                )
-            }
+
+            val intent =
+                Intent(this, EventDetailActivity::class.java).apply {
+
+                    putExtra("event_id", event.eventId)
+                    putExtra("event_name", event.name)
+                    putExtra("event_venue", event.venue)
+                    putExtra("event_town", event.town)
+                    putExtra("event_date", event.startTime)
+                    putExtra("event_image_url", event.imageUrl)
+
+                    putExtra(
+                        "event_latitude",
+                        event.latitude ?: 0.0
+                    )
+
+                    putExtra(
+                        "event_longitude",
+                        event.longitude ?: 0.0
+                    )
+
+                    putStringArrayListExtra(
+                        "event_tags",
+                        ArrayList(event.tags)
+                    )
+                }
 
             startActivity(intent)
         }
 
         // Connect category chips to event filtering.
-        val categoryChipGroup = findViewById<ChipGroup>(
-            R.id.categoryChipGroup
-        )
+        val categoryChipGroup =
+            findViewById<ChipGroup>(R.id.categoryChipGroup)
 
-        categoryChipGroup.setOnCheckedStateChangeListener { group, checkedIds ->
+        categoryChipGroup.setOnCheckedStateChangeListener {
+                group, checkedIds ->
+
             if (checkedIds.isNotEmpty()) {
-                val selectedChip = group.findViewById<Chip>(
-                    checkedIds[0]
-                )
+
+                val selectedChip =
+                    group.findViewById<Chip>(checkedIds[0])
 
                 eventAdapter.filterByCategory(
                     selectedChip.text.toString()
@@ -198,15 +232,16 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Load events for the selected location.
+        // Load default events.
         loadEvents("events in $selectedLocation")
 
-        // Configure the search bar.
-        val searchLayout = findViewById<TextInputLayout>(
-            R.id.searchLayout
-        )
+        // Configure search bar.
+        val searchLayout =
+            findViewById<TextInputLayout>(R.id.searchLayout)
 
-        searchLayout.editText?.setOnEditorActionListener { _, actionId, _ ->
+        searchLayout.editText?.setOnEditorActionListener {
+                _, actionId, _ ->
+
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
 
                 val searchTerm = searchLayout.editText
@@ -223,7 +258,7 @@ class MainActivity : AppCompatActivity() {
 
                 loadEvents(query)
 
-                // Hide the keyboard.
+                // Hide keyboard.
                 val keyboard = getSystemService(
                     Context.INPUT_METHOD_SERVICE
                 ) as InputMethodManager
@@ -240,14 +275,15 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Configure bottom navigation.
-        val bottomNav = findViewById<BottomNavigationView>(
-            R.id.bottomNav
-        )
+        val bottomNav =
+            findViewById<BottomNavigationView>(R.id.bottomNav)
 
         bottomNav.selectedItemId = R.id.nav_home
 
         bottomNav.setOnItemSelectedListener { item ->
+
             when (item.itemId) {
+
                 R.id.nav_home -> true
 
                 R.id.nav_schedule -> {
@@ -275,16 +311,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        if (
-            ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.ACCESS_FINE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
-        ) {
+        // Request location permission or use the current location.
+        if (hasLocationPermission()) {
             getDeviceLocation()
         } else {
             locationPermissionLauncher.launch(
@@ -300,6 +328,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
 
         if (::eventAdapter.isInitialized) {
+
             loadPreferredCategories()
 
             findViewById<BottomNavigationView>(
@@ -308,11 +337,28 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Check whether either location permission is available.
+    private fun hasLocationPermission(): Boolean {
+
+        return ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED ||
+
+                ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    // Load events from Data Thistle.
     private fun loadEvents(query: String) {
+
         DataThistleApi.searchEvents(
             query = query,
 
             onSuccess = { events ->
+
                 eventAdapter.updateEvents(events)
 
                 if (events.isEmpty()) {
@@ -325,6 +371,7 @@ class MainActivity : AppCompatActivity() {
             },
 
             onError = { error ->
+
                 Toast.makeText(
                     this,
                     "Failed to load events: $error",
@@ -334,7 +381,9 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    // Load the user's preferred event categories.
     private fun loadPreferredCategories() {
+
         val preferences = AccountStorage.getPreferences(
             this,
             "user_profile"
@@ -345,79 +394,159 @@ class MainActivity : AppCompatActivity() {
             emptySet()
         )?.toSet() ?: emptySet()
 
-        eventAdapter.setPreferredCategories(preferredCategories)
+        eventAdapter.setPreferredCategories(
+            preferredCategories
+        )
     }
 
+    // Retrieve the device's current location.
+    @SuppressLint("MissingPermission")
     private fun getDeviceLocation() {
-        if (
-            ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            ) != PackageManager.PERMISSION_GRANTED &&
-            ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.ACCESS_FINE_LOCATION
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
 
-        fusedLocationClient.getCurrentLocation(
-            Priority.PRIORITY_BALANCED_POWER_ACCURACY,
-            CancellationTokenSource().token
-        ).addOnSuccessListener { location ->
+        if (!hasLocationPermission()) return
 
-            if (location == null) {
-                Toast.makeText(
-                    this,
-                    "Unable to detect location. Please choose manually.",
-                    Toast.LENGTH_LONG
-                ).show()
-                return@addOnSuccessListener
+        try {
+
+            fusedLocationClient.getCurrentLocation(
+                Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                CancellationTokenSource().token
+            ).addOnSuccessListener { location ->
+
+                if (location != null) {
+                    resolveDeviceLocation(location)
+
+                } else {
+                    getLastKnownLocation()
+                }
+
+            }.addOnFailureListener {
+                getLastKnownLocation()
             }
 
-            val executor = Executors.newSingleThreadExecutor()
+        } catch (e: SecurityException) {
 
-            executor.execute {
-                try {
-                    @Suppress("DEPRECATION")
-                    val addresses = Geocoder(
-                        this,
-                        Locale.UK
-                    ).getFromLocation(
-                        location.latitude,
-                        location.longitude,
-                        1
-                    )
+            Toast.makeText(
+                this,
+                "Location permission is required.",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
 
-                    val city = addresses
-                        ?.firstOrNull()
-                        ?.locality
-                        ?: addresses?.firstOrNull()?.subAdminArea
+    // Fall back to the last known device location.
+    @SuppressLint("MissingPermission")
+    private fun getLastKnownLocation() {
 
-                    runOnUiThread {
-                        if (!city.isNullOrBlank()) {
-                            selectedLocation = city
+        if (!hasLocationPermission()) return
 
-                            findViewById<TextView>(
-                                R.id.locationText
-                            ).text = "$selectedLocation, UK"
+        try {
 
-                            loadEvents("events in $selectedLocation")
-                        }
-                    }
+            fusedLocationClient.lastLocation
+                .addOnSuccessListener { location ->
 
-                } catch (e: Exception) {
-                    runOnUiThread {
+                    if (location != null) {
+                        resolveDeviceLocation(location)
+                    } else {
+
                         Toast.makeText(
                             this,
-                            "Could not determine your location.",
-                            Toast.LENGTH_SHORT
+                            "Location unavailable. Please choose a city manually.",
+                            Toast.LENGTH_LONG
                         ).show()
                     }
-                } finally {
-                    executor.shutdown()
+
+                }.addOnFailureListener {
+
+                    Toast.makeText(
+                        this,
+                        "Unable to access location. Please choose a city manually.",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
+
+        } catch (e: SecurityException) {
+
+            Toast.makeText(
+                this,
+                "Location permission is required.",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    // Convert device coordinates into a UK city.
+    private fun resolveDeviceLocation(location: Location) {
+
+        val executor = Executors.newSingleThreadExecutor()
+
+        executor.execute {
+
+            try {
+
+                @Suppress("DEPRECATION")
+                val addresses = Geocoder(
+                    this,
+                    Locale.UK
+                ).getFromLocation(
+                    location.latitude,
+                    location.longitude,
+                    1
+                )
+
+                val address = addresses?.firstOrNull()
+
+                val city =
+                    address?.locality
+                        ?: address?.subAdminArea
+
+                val countryCode = address?.countryCode
+
+                runOnUiThread {
+
+                    if (countryCode != "GB") {
+
+                        Toast.makeText(
+                            this,
+                            "Device location is outside the UK. Showing Swansea events.",
+                            Toast.LENGTH_LONG
+                        ).show()
+
+                        return@runOnUiThread
+                    }
+
+                    if (!city.isNullOrBlank()) {
+
+                        selectedLocation = city
+
+                        findViewById<TextView>(
+                            R.id.locationText
+                        ).text = "$selectedLocation, UK"
+
+                        loadEvents("events in $selectedLocation")
+
+                    } else {
+
+                        Toast.makeText(
+                            this,
+                            "Couldn't identify your city. Please choose manually.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+
+            } catch (e: Exception) {
+
+                runOnUiThread {
+
+                    Toast.makeText(
+                        this,
+                        "Couldn't determine your city. Please choose manually.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+
+            } finally {
+                executor.shutdown()
             }
         }
     }
